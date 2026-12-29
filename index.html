@@ -516,16 +516,17 @@
           <div>
             <label class="block text-xs font-bold text-slate-600 mb-1">Người trả tiền</label>
             <select id="itin-payer" class="w-full px-3.5 py-2.5 rounded-xl border-2 border-blush-100 outline-none text-sm font-semibold bg-white">
-              <option value="p1">Thành viên 1</option>
-              <option value="p2">Thành viên 2</option>
+              <option value="fund">Quỹ chung</option>
+              <option value="p1">QNhi</option>
+              <option value="p2">QAnh</option>
             </select>
           </div>
           <div>
-            <label class="block text-xs font-bold text-slate-600 mb-1">Cách chia tiền</label>
+            <label class="block text-xs font-bold text-slate-600 mb-1">Trả cho</label>
             <select id="itin-split" class="w-full px-3.5 py-2.5 rounded-xl border-2 border-blush-100 outline-none text-sm font-semibold bg-white">
-              <option value="split">Chia đôi (50/50)</option>
-              <option value="p1">Riêng TV1</option>
-              <option value="p2">Riêng TV2</option>
+              <option value="split">2 người (50/50)</option>
+              <option value="p1">QNhi</option>
+              <option value="p2">QAnh</option>
             </select>
           </div>
         </div>
@@ -610,16 +611,17 @@
           <div>
             <label class="block text-xs font-bold text-slate-600 mb-1">Người trả tiền</label>
             <select id="tkt-payer" class="w-full px-3.5 py-2.5 rounded-xl border-2 border-blush-100 outline-none text-sm font-semibold bg-white">
-              <option value="p1">Thành viên 1</option>
-              <option value="p2">Thành viên 2</option>
+              <option value="fund">Quỹ chung</option>
+              <option value="p1">QNhi</option>
+              <option value="p2">QAnh</option>
             </select>
           </div>
           <div>
-            <label class="block text-xs font-bold text-slate-600 mb-1">Cách chia tiền</label>
+            <label class="block text-xs font-bold text-slate-600 mb-1">Trả cho</label>
             <select id="tkt-split" class="w-full px-3.5 py-2.5 rounded-xl border-2 border-blush-100 outline-none text-sm font-semibold bg-white">
-              <option value="split">Chia đôi (50/50)</option>
-              <option value="p1">Riêng TV1</option>
-              <option value="p2">Riêng TV2</option>
+              <option value="split">2 người (50/50)</option>
+              <option value="p1">QNhi</option>
+              <option value="p2">QAnh</option>
             </select>
           </div>
         </div>
@@ -664,8 +666,8 @@
         name: "Thượng Hải - Ô Trấn - Hàng Châu",
         startDate: "2026-10-15",
         endDate: "2026-10-20",
-        p1Name: "Mình",
-        p2Name: "Bạn thân",
+        p1Name: "QNhi",
+        p2Name: "QAnh",
         rate: 3550
       },
       itinerary: [],
@@ -677,8 +679,8 @@
       name: "Thượng Hải - Ô Trấn - Hàng Châu",
       startDate: "2026-10-15",
       endDate: "2026-10-20",
-      p1Name: "Mình",
-      p2Name: "Bạn thân",
+      p1Name: "QNhi",
+      p2Name: "QAnh",
       rate: 3550
     };
 
@@ -825,18 +827,22 @@
     };
 
     const updatePayerOptions = () => {
-      const p1 = state.trip.p1Name || 'TV1';
-      const p2 = state.trip.p2Name || 'TV2';
+      const p1 = state.trip.p1Name || 'QNhi';
+      const p2 = state.trip.p2Name || 'QAnh';
       ['itin-payer', 'tkt-payer'].forEach(id => {
         const s = document.getElementById(id);
-        if (s) { s.options[0].text = p1; s.options[1].text = p2; }
+        if (s) {
+          s.options[0].text = 'Quỹ chung';
+          s.options[1].text = p1;
+          s.options[2].text = p2;
+        }
       });
       ['itin-split', 'tkt-split'].forEach(id => {
         const s = document.getElementById(id);
         if (s) {
-          s.options[0].text = 'Chia đôi (50/50)';
-          s.options[1].text = `Riêng ${p1}`;
-          s.options[2].text = `Riêng ${p2}`;
+          s.options[0].text = '2 người (50/50)';
+          s.options[1].text = p1;
+          s.options[2].text = p2;
         }
       });
     };
@@ -855,7 +861,7 @@
         document.getElementById('itin-location').value = item.location || '';
         document.getElementById('itin-est').value = item.estimated || 0;
         document.getElementById('itin-act').value = item.actual || 0;
-        document.getElementById('itin-payer').value = item.payer || 'p1';
+        document.getElementById('itin-payer').value = item.payer || 'fund';
         document.getElementById('itin-split').value = item.split || 'split';
         document.getElementById('itin-notes').value = item.notes || '';
       } else {
@@ -863,6 +869,8 @@
         document.getElementById('itin-id').value = '';
         document.getElementById('itin-date').value = defaultDate || state.trip.startDate;
         document.getElementById('itin-time').value = '09:00';
+        document.getElementById('itin-payer').value = 'fund';
+        document.getElementById('itin-split').value = 'split';
       }
       openModal('modal-itinerary');
     };
@@ -885,23 +893,53 @@
         document.getElementById('tkt-terminal').value = t.terminal || '';
         document.getElementById('tkt-est').value = t.estimated || 0;
         document.getElementById('tkt-act').value = t.actual || 0;
-        document.getElementById('tkt-payer').value = t.payer || 'p1';
+        document.getElementById('tkt-payer').value = t.payer || 'fund';
         document.getElementById('tkt-split').value = t.split || 'split';
       } else {
         document.getElementById('modal-ticket-title').textContent = 'Thêm chặng di chuyển';
         document.getElementById('tkt-id').value = '';
+        document.getElementById('tkt-payer').value = 'fund';
+        document.getElementById('tkt-split').value = 'split';
       }
       openModal('modal-ticket');
     };
+    // Budget Calculation (supports Quỹ chung / QNhi / QAnh)
+    const getPayerLabel = (payer) => {
+      if (payer === 'fund') return 'Quỹ chung';
+      if (payer === 'p1') return state.trip.p1Name || 'QNhi';
+      return state.trip.p2Name || 'QAnh';
+    };
 
-    const fillSettingsForm = () => {
-      document.getElementById('set-trip-name').value = state.trip.name;
-      document.getElementById('set-start-date').value = state.trip.startDate;
-      document.getElementById('set-end-date').value = state.trip.endDate;
-      document.getElementById('set-p1-name').value = state.trip.p1Name;
-      document.getElementById('set-p2-name').value = state.trip.p2Name;
-      document.getElementById('set-rate').value = state.trip.rate || 3550;
-      document.getElementById('set-room-id').value = state.roomId;
+    const getSplitLabel = (split) => {
+      if (split === 'p1') return `Riêng ${state.trip.p1Name || 'QNhi'}`;
+      if (split === 'p2') return `Riêng ${state.trip.p2Name || 'QAnh'}`;
+      return '2 người';
+    };
+
+    const calculateBudget = () => {
+      let totalEst = 0, totalAct = 0, fundPaid = 0;
+      let p1Paid = 0, p2Paid = 0, p1Share = 0, p2Share = 0;
+      const process = (item) => {
+        const est = Number(item.estimated) || 0;
+        const act = Number(item.actual) || 0;
+        totalEst += est; totalAct += act;
+        if (item.payer === 'fund') {
+          fundPaid += act;
+          // Quỹ chung do 2 người góp 50/50
+          p1Paid += act / 2;
+          p2Paid += act / 2;
+        } else if (item.payer === 'p1') {
+          p1Paid += act;
+        } else if (item.payer === 'p2') {
+          p2Paid += act;
+        }
+        if (item.split === 'split') { p1Share += act / 2; p2Share += act / 2; }
+        else if (item.split === 'p1') p1Share += act;
+        else if (item.split === 'p2') p2Share += act;
+      };
+      state.itinerary.forEach(process);
+      state.tickets.forEach(process);
+      return { totalEst, totalAct, fundPaid, p1Paid, p2Paid, p1Share, p2Share, p1Net: p1Paid - p1Share, p2Net: p2Paid - p2Share };
     };
 
     // Budget Calculation
@@ -973,8 +1011,9 @@
               <div class="accordion-content bg-cream/40 border-t border-blush-50">
                 <div class="p-4 sm:p-5 space-y-3">
                   ${dayItems.map(item => {
-                    const payerName = item.payer === 'p1' ? trip.p1Name : trip.p2Name;
-                    const splitLabel = item.split === 'split' ? 'Chia đôi' : (item.split === 'p1' ? `Riêng ${trip.p1Name}` : `Riêng ${trip.p2Name}`);
+                    const payerName = getPayerLabel(item.payer);
+                    const splitLabel = getSplitLabel(item.split);
+                    const payerBadgeCls = item.payer === 'fund' ? 'bg-lavender-50 text-lavender-500' : (item.payer === 'p1' ? 'bg-blush-50 text-blush-500' : 'bg-mint-50 text-mint-500');
                     return `
                       <div class="bg-white rounded-2xl p-4 border border-blush-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-sm">
                         <div class="flex gap-3">
@@ -984,8 +1023,8 @@
                             ${item.location ? `<p class="text-xs text-slate-500 mt-0.5"><i class="fa-solid fa-location-dot text-blush-300 mr-1"></i>${item.location}</p>` : ''}
                             ${item.notes ? `<p class="text-xs text-slate-600 mt-1.5 bg-blush-50/60 px-2.5 py-1 rounded-lg inline-block">${item.notes}</p>` : ''}
                             <div class="flex flex-wrap gap-1.5 mt-2">
-                              <span class="px-2 py-0.5 rounded-full text-[11px] font-bold ${item.payer === 'p1' ? 'bg-blush-50 text-blush-500' : 'bg-mint-50 text-mint-500'}">Trả: ${payerName}</span>
-                              <span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-slate-100 text-slate-500">${splitLabel}</span>
+                              <span class="px-2 py-0.5 rounded-full text-[11px] font-bold ${payerBadgeCls}">Trả: ${payerName}</span>
+                              <span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-slate-100 text-slate-500">Cho: ${splitLabel}</span>
                             </div>
                           </div>
                         </div>
@@ -1026,7 +1065,8 @@
         };
         tktContainer.innerHTML = sortedTickets.map(t => {
           const meta = iconMap[t.type] || iconMap.other;
-          const payerName = t.payer === 'p1' ? trip.p1Name : trip.p2Name;
+          const payerName = getPayerLabel(t.payer);
+          const payerBadgeCls = t.payer === 'fund' ? 'bg-lavender-50 text-lavender-500' : (t.payer === 'p1' ? 'bg-blush-50 text-blush-500' : 'bg-mint-50 text-mint-500');
           return `
             <div class="pastel-card p-4 sm:p-5 flex flex-col justify-between gap-3">
               <div class="flex items-start justify-between gap-2">
@@ -1055,7 +1095,7 @@
               </div>
               ${t.terminal ? `<p class="text-xs text-slate-500"><i class="fa-solid fa-circle-info text-mint-400 mr-1"></i>${t.terminal}</p>` : ''}
               <div class="flex items-center justify-between pt-1 border-t border-blush-50 text-xs">
-                <span class="px-2 py-0.5 rounded-full font-bold ${t.payer === 'p1' ? 'bg-blush-50 text-blush-500' : 'bg-mint-50 text-mint-500'}">Trả: ${payerName}</span>
+                <span class="px-2 py-0.5 rounded-full font-bold ${payerBadgeCls}">Trả: ${payerName}</span>
                 <div class="text-right">
                   <span class="text-slate-400 mr-2">Dự: ${formatMoney(t.estimated)}</span>
                   <span class="font-bold text-slate-800 text-sm">${formatMoney(t.actual)}</span>
@@ -1083,6 +1123,9 @@
           <p class="text-2xl sm:text-3xl font-extrabold text-slate-800 mt-1">${formatMoney(Math.abs(b.p2Net))}</p>
         `;
       }
+      if (b.fundPaid > 0) {
+        settlementHTML += `<p class="text-xs font-bold text-lavender-500 mt-2"><i class="fa-solid fa-wallet mr-1"></i>Đã chi từ Quỹ chung: ${formatMoney(b.fundPaid)}</p>`;
+      }
       document.getElementById('budget-settlement-card').innerHTML = settlementHTML;
 
       document.getElementById('budget-p1-name').textContent = trip.p1Name;
@@ -1109,12 +1152,13 @@
       document.getElementById('budget-ledger-body').innerHTML = rows.length === 0
         ? `<tr><td colspan="5" class="px-4 py-6 text-center text-slate-400">Chưa có khoản chi nào.</td></tr>`
         : rows.map(r => {
-            const payerName = r.payer === 'p1' ? trip.p1Name : trip.p2Name;
-            const splitLabel = r.split === 'split' ? 'Chia đôi' : (r.split === 'p1' ? `Riêng ${trip.p1Name}` : `Riêng ${trip.p2Name}`);
+            const payerName = getPayerLabel(r.payer);
+            const splitLabel = getSplitLabel(r.split);
+            const payerBadgeCls = r.payer === 'fund' ? 'bg-lavender-50 text-lavender-500' : (r.payer === 'p1' ? 'bg-blush-50 text-blush-500' : 'bg-mint-50 text-mint-500');
             return `
               <tr class="hover:bg-blush-50/40">
                 <td class="px-4 py-3 font-bold text-slate-700">${r.title}</td>
-                <td class="px-4 py-3"><span class="px-2 py-0.5 rounded-full text-[11px] font-bold ${r.payer === 'p1' ? 'bg-blush-50 text-blush-500' : 'bg-mint-50 text-mint-500'}">${payerName}</span></td>
+                <td class="px-4 py-3"><span class="px-2 py-0.5 rounded-full text-[11px] font-bold ${payerBadgeCls}">${payerName}</span></td>
                 <td class="px-4 py-3 text-xs text-slate-500 font-semibold">${splitLabel}</td>
                 <td class="px-4 py-3 text-right text-slate-400 font-semibold">${formatMoney(r.est)}</td>
                 <td class="px-4 py-3 text-right font-bold text-slate-800">${formatMoney(r.act)}</td>
@@ -1134,10 +1178,47 @@
         name: document.getElementById('set-trip-name').value.trim(),
         startDate: document.getElementById('set-start-date').value,
         endDate: document.getElementById('set-end-date').value,
-        p1Name: document.getElementById('set-p1-name').value.trim() || 'TV1',
-        p2Name: document.getElementById('set-p2-name').value.trim() || 'TV2',
+        p1Name: document.getElementById('set-p1-name').value.trim() || 'QNhi',
+        p2Name: document.getElementById('set-p2-name').value.trim() || 'QAnh',
         rate: Number(document.getElementById('set-rate').value) || 3550
       };
+      try {
+        if (useCloud) {
+          await setDoc(roomDoc('meta', 'main'), updated, { merge: true });
+        } else {
+          state.trip = { ...updated };
+          renderAll();
+        }
+        showToast('Đã lưu cài đặt chuyến đi');
+      } catch (err) {
+        console.error('Save settings error:', err);
+        showToast('Không thể lưu cài đặt: ' + (err.code || err.message), true);
+      }
+    });
+
+    window.applyRoomId = () => {
+      const val = document.getElementById('set-room-id').value.trim().replace(/[^a-zA-Z0-9-_]/g, '');
+      if (!val) return showToast('Mã phòng không hợp lệ', true);
+      state.roomId = val;
+      if (useCloud) attachRoomListeners();
+      showToast(`Đã chuyển sang phòng: ${val}`);
+    };
+
+    document.getElementById('form-itinerary').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const id = document.getElementById('itin-id').value;
+      const data = {
+        date: document.getElementById('itin-date').value,
+        time: document.getElementById('itin-time').value,
+        title: document.getElementById('itin-title').value.trim(),
+        location: document.getElementById('itin-location').value.trim(),
+        estimated: Number(document.getElementById('itin-est').value) || 0,
+        actual: Number(document.getElementById('itin-act').value) || 0,
+        payer: document.getElementById('itin-payer').value,
+        split: document.getElementById('itin-split').value,
+        notes: document.getElementById('itin-notes').value.trim()
+      };
+      state.openDays[data.date] = true;
       try {
         if (useCloud) {
           if (id) await setDoc(roomDoc('itinerary', id), data, { merge: true });
@@ -1154,6 +1235,50 @@
       } catch (err) {
         console.error('Save itinerary error:', err);
         showToast('Không thể lưu: ' + (err.code || err.message), true);
+      }
+    });
+
+    window.deleteItinerary = async (id) => {
+      try {
+        if (useCloud) await deleteDoc(roomDoc('itinerary', id));
+        else { state.itinerary = state.itinerary.filter(i => i.id !== id); renderAll(); }
+        showToast('Đã xóa hoạt động');
+      } catch (err) { showToast('Lỗi khi xóa', true); }
+    };
+
+    document.getElementById('form-ticket').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const id = document.getElementById('tkt-id').value;
+      const data = {
+        type: document.getElementById('tkt-type').value,
+        pnr: document.getElementById('tkt-pnr').value.trim().toUpperCase(),
+        name: document.getElementById('tkt-name').value.trim(),
+        from: document.getElementById('tkt-from').value.trim(),
+        to: document.getElementById('tkt-to').value.trim(),
+        dep: document.getElementById('tkt-dep').value,
+        arr: document.getElementById('tkt-arr').value,
+        terminal: document.getElementById('tkt-terminal').value.trim(),
+        estimated: Number(document.getElementById('tkt-est').value) || 0,
+        actual: Number(document.getElementById('tkt-act').value) || 0,
+        payer: document.getElementById('tkt-payer').value,
+        split: document.getElementById('tkt-split').value
+      };
+      try {
+        if (useCloud) {
+          if (id) await setDoc(roomDoc('tickets', id), data, { merge: true });
+          else await addDoc(roomCol('tickets'), data);
+        } else {
+          if (id) {
+            const idx = state.tickets.findIndex(t => t.id === id);
+            if (idx > -1) state.tickets[idx] = { id, ...data };
+          } else state.tickets.push({ id: 'tk-' + Date.now(), ...data });
+          renderAll();
+        }
+        closeModal('modal-ticket');
+        showToast(id ? 'Đã cập nhật chặng đi' : 'Đã thêm chặng đi mới');
+      } catch (err) {
+        console.error('Save ticket error:', err);
+        showToast('Không thể lưu chặng đi: ' + (err.code || err.message), true);
       }
     });
 
