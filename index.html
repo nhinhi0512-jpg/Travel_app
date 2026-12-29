@@ -1,0 +1,1444 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Travel Planner 🌸 Pastel - Nhóm 2 Người</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Quicksand & Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet">
+  <!-- Font Awesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Quicksand', 'sans-serif'],
+          },
+          colors: {
+            cream: '#FFF9F5',
+            blush: {
+              50: '#FFF1F2',
+              100: '#FFE4E6',
+              200: '#FECDD3',
+              300: '#FDA4AF',
+              400: '#FB7185',
+              500: '#F43F5E',
+            },
+            mint: {
+              50: '#ECFDF5',
+              100: '#D1FAE5',
+              200: '#A7F3D0',
+              300: '#6EE7B7',
+              400: '#34D399',
+              500: '#10B981',
+            },
+            lavender: {
+              50: '#F5F3FF',
+              100: '#EDE9FE',
+              200: '#DDD6FE',
+              500: '#8B5CF6',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      font-family: 'Quicksand', sans-serif;
+      background-color: #FFF9F5;
+      color: #4A3F3F;
+      background-image: radial-gradient(#FFE4E6 1px, transparent 1px);
+      background-size: 24px 24px;
+    }
+    .pastel-card {
+      background: #FFFFFF;
+      border: 2px solid #FFE4E6;
+      border-radius: 1.5rem;
+      box-shadow: 0 6px 20px -6px rgba(251, 113, 133, 0.14);
+    }
+    .tab-active {
+      background: linear-gradient(135deg, #FDA4AF 0%, #FB7185 100%);
+      color: #FFFFFF !important;
+      box-shadow: 0 4px 12px rgba(251, 113, 133, 0.35);
+    }
+    .accordion-content {
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height 0.35s ease-out, opacity 0.25s ease-out;
+      opacity: 0;
+    }
+    .accordion-open .accordion-content {
+      max-height: 2000px;
+      opacity: 1;
+      transition: max-height 0.45s ease-in, opacity 0.35s ease-in;
+    }
+    .accordion-arrow {
+      transition: transform 0.3s ease;
+    }
+    .accordion-open .accordion-arrow {
+      transform: rotate(180deg);
+    }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    @keyframes pin-shake {
+      0%, 100% { transform: translateX(0); }
+      20%, 60% { transform: translateX(-8px); }
+      40%, 80% { transform: translateX(8px); }
+    }
+    .animate-shake {
+      animation: pin-shake 0.4s ease-in-out;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col pb-24 md:pb-10">
+
+  <!-- PIN Lock Screen Overlay -->
+  <div id="pin-lock-screen" class="fixed inset-0 z-[60] bg-cream/95 backdrop-blur-md flex items-center justify-center p-4 transition-opacity duration-300" style="background-image: radial-gradient(#FFE4E6 1.5px, transparent 1.5px); background-size: 24px 24px;">
+    <div id="pin-card" class="bg-white/95 border-2 border-blush-200 rounded-[2rem] shadow-[0_12px_36px_-8px_rgba(251,113,133,0.28)] max-w-xs w-full p-6 text-center space-y-5">
+      <div class="space-y-2">
+        <div class="w-16 h-16 mx-auto rounded-3xl bg-gradient-to-br from-blush-100 to-mint-100 border-2 border-white shadow-sm flex items-center justify-center text-blush-400 text-2xl">
+          <i class="fa-solid fa-lock"></i>
+        </div>
+        <h2 class="text-xl font-bold text-slate-800">Chào 2 bạn nha! 🌸</h2>
+        <p class="text-xs font-semibold text-slate-500">Nhập mã PIN nhóm 5 số để mở lịch trình</p>
+      </div>
+
+      <!-- PIN Dots Display -->
+      <div class="flex items-center justify-center gap-3 py-1">
+        <span class="pin-dot w-4 h-4 rounded-full border-2 border-blush-300 bg-white transition-all duration-150"></span>
+        <span class="pin-dot w-4 h-4 rounded-full border-2 border-blush-300 bg-white transition-all duration-150"></span>
+        <span class="pin-dot w-4 h-4 rounded-full border-2 border-blush-300 bg-white transition-all duration-150"></span>
+        <span class="pin-dot w-4 h-4 rounded-full border-2 border-blush-300 bg-white transition-all duration-150"></span>
+        <span class="pin-dot w-4 h-4 rounded-full border-2 border-blush-300 bg-white transition-all duration-150"></span>
+      </div>
+
+      <!-- Hidden/Keyboard-friendly Input -->
+      <div>
+        <input id="pin-input" type="password" inputmode="numeric" maxlength="5" autocomplete="off" placeholder="Hoặc gõ mã PIN..." class="w-full text-center tracking-[0.5em] font-bold text-sm px-4 py-2 rounded-2xl border-2 border-blush-100 bg-blush-50/40 focus:border-blush-300 focus:bg-white outline-none text-blush-500 placeholder:tracking-normal placeholder:font-semibold placeholder:text-blush-300" />
+        <p id="pin-error" class="text-[11px] font-bold text-rose-400 mt-1.5 min-h-[16px]"></p>
+      </div>
+
+      <!-- Cute Numeric Keypad -->
+      <div class="grid grid-cols-3 gap-2.5">
+        <button type="button" onclick="appendPin('1')" class="h-12 rounded-2xl bg-blush-50/70 hover:bg-blush-100 active:scale-95 text-slate-700 font-bold text-lg transition border border-blush-100">1</button>
+        <button type="button" onclick="appendPin('2')" class="h-12 rounded-2xl bg-blush-50/70 hover:bg-blush-100 active:scale-95 text-slate-700 font-bold text-lg transition border border-blush-100">2</button>
+        <button type="button" onclick="appendPin('3')" class="h-12 rounded-2xl bg-blush-50/70 hover:bg-blush-100 active:scale-95 text-slate-700 font-bold text-lg transition border border-blush-100">3</button>
+        <button type="button" onclick="appendPin('4')" class="h-12 rounded-2xl bg-blush-50/70 hover:bg-blush-100 active:scale-95 text-slate-700 font-bold text-lg transition border border-blush-100">4</button>
+        <button type="button" onclick="appendPin('5')" class="h-12 rounded-2xl bg-blush-50/70 hover:bg-blush-100 active:scale-95 text-slate-700 font-bold text-lg transition border border-blush-100">5</button>
+        <button type="button" onclick="appendPin('6')" class="h-12 rounded-2xl bg-blush-50/70 hover:bg-blush-100 active:scale-95 text-slate-700 font-bold text-lg transition border border-blush-100">6</button>
+        <button type="button" onclick="appendPin('7')" class="h-12 rounded-2xl bg-blush-50/70 hover:bg-blush-100 active:scale-95 text-slate-700 font-bold text-lg transition border border-blush-100">7</button>
+        <button type="button" onclick="appendPin('8')" class="h-12 rounded-2xl bg-blush-50/70 hover:bg-blush-100 active:scale-95 text-slate-700 font-bold text-lg transition border border-blush-100">8</button>
+        <button type="button" onclick="appendPin('9')" class="h-12 rounded-2xl bg-blush-50/70 hover:bg-blush-100 active:scale-95 text-slate-700 font-bold text-lg transition border border-blush-100">9</button>
+        <button type="button" onclick="clearPin()" class="h-12 rounded-2xl bg-mint-50 hover:bg-mint-100 active:scale-95 text-mint-500 font-bold text-xs transition border border-mint-100">Xóa</button>
+        <button type="button" onclick="appendPin('0')" class="h-12 rounded-2xl bg-blush-50/70 hover:bg-blush-100 active:scale-95 text-slate-700 font-bold text-lg transition border border-blush-100">0</button>
+        <button type="button" onclick="backspacePin()" class="h-12 rounded-2xl bg-lavender-50 hover:bg-lavender-100 active:scale-95 text-lavender-500 font-bold text-base transition border border-lavender-100" title="Xóa 1 số"><i class="fa-solid fa-delete-left"></i></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed top-4 right-4 z-50 transform transition-all duration-300 translate-y-[-140%] opacity-0">
+    <div class="bg-white border-2 border-blush-200 text-slate-700 px-4 py-3 rounded-2xl shadow-lg flex items-center gap-2.5 text-sm font-bold">
+      <i id="toast-icon" class="fa-solid fa-heart text-blush-400"></i>
+      <span id="toast-msg">Đã lưu thay đổi!</span>
+    </div>
+  </div>
+
+  <!-- Loading Overlay -->
+  <div id="loading-overlay" class="fixed inset-0 bg-cream/90 backdrop-blur-sm z-50 flex flex-col items-center justify-center transition-opacity duration-300">
+    <div class="w-14 h-14 border-4 border-blush-100 border-t-blush-400 rounded-full animate-spin mb-3"></div>
+    <p class="text-sm font-bold text-blush-500">Đang đồng bộ hành trình dễ thương...</p>
+  </div>
+
+  <!-- Header -->
+  <header class="bg-white/90 backdrop-blur-md border-b-2 border-blush-100 sticky top-0 z-30">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 py-3 flex items-center justify-between gap-2">
+      <!-- Brand / Trip Title -->
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-blush-200 to-mint-200 text-blush-500 flex items-center justify-center shadow-sm shrink-0 text-lg">
+          <i class="fa-solid fa-cloud-sun"></i>
+        </div>
+        <div class="min-w-0">
+          <h1 id="header-trip-name" class="text-base sm:text-lg font-bold text-slate-800 truncate">Thượng Hải - Ô Trấn - Hàng Châu</h1>
+          <p id="header-trip-dates" class="text-xs text-blush-400 font-semibold flex items-center gap-1 truncate">
+            <i class="fa-regular fa-calendar-heart"></i>
+            <span>Đang tải...</span>
+          </p>
+        </div>
+      </div>
+
+      <!-- Currency Toggle & Room Badge -->
+      <div class="flex items-center gap-2 shrink-0">
+        <button id="currency-toggle-btn" onclick="toggleCurrency()" class="px-3 py-1.5 rounded-full bg-mint-50 hover:bg-mint-100 border-2 border-mint-200 text-mint-500 text-xs font-bold transition flex items-center gap-1.5 shadow-sm" title="Chuyển đổi VNĐ ↔ RMB">
+          <i class="fa-solid fa-coins"></i>
+          <span id="currency-label">VNĐ</span>
+          <i class="fa-solid fa-right-left text-[10px] opacity-70"></i>
+        </button>
+        <button onclick="lockApp()" class="px-2.5 py-1.5 rounded-full bg-lavender-50 hover:bg-lavender-100 border-2 border-lavender-200 text-lavender-500 text-xs font-bold transition flex items-center gap-1 shadow-sm" title="Khóa lại bằng mã PIN">
+          <i class="fa-solid fa-lock"></i>
+          <span class="hidden sm:inline">Khóa lại</span>
+        </button>
+        <button onclick="openSettingsModal()" class="p-2 rounded-full bg-blush-50 hover:bg-blush-100 border-2 border-blush-200 text-blush-400 transition" title="Cài đặt & Phòng chung">
+          <i class="fa-solid fa-gear"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- Desktop Tabs -->
+    <div class="hidden md:block max-w-5xl mx-auto px-4 sm:px-6 pb-3">
+      <nav class="flex items-center gap-2 bg-blush-50/70 p-1.5 rounded-2xl w-fit border border-blush-100">
+        <button data-tab="itinerary" class="nav-tab px-5 py-2 rounded-xl text-sm font-bold transition flex items-center gap-2 tab-active">
+          <i class="fa-solid fa-map-pin"></i> Lịch trình
+        </button>
+        <button data-tab="tickets" class="nav-tab px-5 py-2 rounded-xl text-sm font-bold transition text-slate-600 hover:bg-white/60 flex items-center gap-2">
+          <i class="fa-solid fa-plane-departure"></i> Di chuyển
+        </button>
+        <button data-tab="budget" class="nav-tab px-5 py-2 rounded-xl text-sm font-bold transition text-slate-600 hover:bg-white/60 flex items-center gap-2">
+          <i class="fa-solid fa-piggy-bank"></i> Chi phí & Chia tiền
+        </button>
+        <button data-tab="settings" onclick="switchTab('settings')" class="nav-tab px-5 py-2 rounded-xl text-sm font-bold transition text-slate-600 hover:bg-white/60 flex items-center gap-2">
+          <i class="fa-solid fa-sliders"></i> Cài đặt
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="max-w-5xl w-full mx-auto px-4 sm:px-6 py-5 flex-1">
+
+    <!-- ==================== TAB 1: ITINERARY (ACCORDION) ==================== -->
+    <section id="tab-itinerary" class="space-y-5">
+      <!-- Cute Welcome Banner -->
+      <div class="bg-gradient-to-r from-blush-100 via-cream to-mint-100 rounded-3xl p-5 sm:p-6 border-2 border-white shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/80 text-blush-500 text-xs font-bold mb-2 shadow-sm">
+            <i class="fa-solid fa-sparkles"></i> Nhóm 2 người • Nhẹ nhàng & chill
+          </span>
+          <h2 id="banner-trip-title" class="text-xl sm:text-2xl font-bold text-slate-800">Lịch trình từng ngày</h2>
+          <p class="text-xs sm:text-sm text-slate-500 mt-0.5">Bấm dấu mũi tên (▼) để mở rộng hoặc thu gọn chi tiết từng ngày nha!</p>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <button onclick="toggleAllAccordions()" class="px-3.5 py-2 rounded-xl bg-white hover:bg-blush-50 text-blush-500 border-2 border-blush-200 font-bold text-xs sm:text-sm transition flex items-center gap-1.5">
+            <i class="fa-solid fa-up-down"></i> Mở/Đóng tất cả
+          </button>
+          <button onclick="openItineraryModal()" class="px-4 py-2 rounded-xl bg-blush-400 hover:bg-blush-500 text-white font-bold text-xs sm:text-sm shadow-sm transition flex items-center gap-1.5">
+            <i class="fa-solid fa-plus"></i> Thêm hoạt động
+          </button>
+        </div>
+      </div>
+
+      <!-- Mini Summary Strip -->
+      <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+        <div class="bg-white rounded-2xl p-3.5 border-2 border-blush-100 flex items-center gap-3">
+          <div class="w-9 h-9 rounded-xl bg-blush-50 text-blush-400 flex items-center justify-center"><i class="fa-solid fa-calculator"></i></div>
+          <div>
+            <p class="text-[11px] font-bold text-slate-400">Tổng dự tính</p>
+            <p id="mini-est" class="text-sm sm:text-base font-bold text-slate-800">0 ₫</p>
+          </div>
+        </div>
+        <div class="bg-white rounded-2xl p-3.5 border-2 border-mint-100 flex items-center gap-3">
+          <div class="w-9 h-9 rounded-xl bg-mint-50 text-mint-500 flex items-center justify-center"><i class="fa-solid fa-wallet"></i></div>
+          <div>
+            <p class="text-[11px] font-bold text-slate-400">Thực tế đã chi</p>
+            <p id="mini-act" class="text-sm sm:text-base font-bold text-mint-500">0 ₫</p>
+          </div>
+        </div>
+        <div class="col-span-2 sm:col-span-1 bg-white rounded-2xl p-3.5 border-2 border-lavender-100 flex items-center gap-3">
+          <div class="w-9 h-9 rounded-xl bg-lavender-50 text-lavender-500 flex items-center justify-center"><i class="fa-solid fa-scale-balanced"></i></div>
+          <div class="min-w-0">
+            <p class="text-[11px] font-bold text-slate-400">Tỷ giá hiện tại</p>
+            <p id="mini-rate" class="text-sm font-bold text-lavender-500 truncate">1 RMB = 3,550 ₫</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Accordion List -->
+      <div id="itinerary-accordion-list" class="space-y-4">
+        <!-- Populated by JS -->
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: TICKETS / TRANSPORT ==================== -->
+    <section id="tab-tickets" class="hidden space-y-5">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <h2 class="text-xl font-bold text-slate-800 flex items-center gap-2">
+            <i class="fa-solid fa-plane-up text-blush-400"></i> Vé & Di chuyển
+          </h2>
+          <p class="text-xs sm:text-sm text-slate-500">Quản lý chặng bay (DAD → HAN → PVG, HGH → HAN → DAD), tàu cao tốc & xe khách</p>
+        </div>
+        <button onclick="openTicketModal()" class="px-4 py-2.5 rounded-2xl bg-blush-400 hover:bg-blush-500 text-white font-bold text-sm shadow-sm transition flex items-center justify-center gap-2">
+          <i class="fa-solid fa-plus"></i> Thêm chặng di chuyển
+        </button>
+      </div>
+
+      <div id="tickets-list" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <!-- Populated by JS -->
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3: BUDGET & SPLIT ==================== -->
+    <section id="tab-budget" class="hidden space-y-5">
+      <div>
+        <h2 class="text-xl font-bold text-slate-800 flex items-center gap-2">
+          <i class="fa-solid fa-piggy-bank text-mint-500"></i> Chi phí & Chia tiền 2 người
+        </h2>
+        <p class="text-xs sm:text-sm text-slate-500">Tự động quy đổi theo đơn vị tiền tệ đang chọn (<span class="font-bold text-blush-500" id="budget-curr-hint">VNĐ</span>)</p>
+      </div>
+
+      <!-- Settlement Card -->
+      <div id="budget-settlement-card" class="pastel-card p-6 text-center bg-gradient-to-br from-white via-blush-50/40 to-mint-50/40">
+        <!-- Populated by JS -->
+      </div>
+
+      <!-- Member Breakdown -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div class="pastel-card p-5 border-blush-200">
+          <div class="flex items-center gap-3 mb-4">
+            <div class="w-12 h-12 rounded-2xl bg-blush-100 text-blush-500 flex items-center justify-center text-xl font-bold">
+              <span id="budget-p1-avatar">A</span>
+            </div>
+            <div>
+              <h3 id="budget-p1-name" class="text-lg font-bold text-slate-800">Thành viên 1</h3>
+              <p class="text-xs text-blush-400 font-semibold">Đã chi trả & phần chịu</p>
+            </div>
+          </div>
+          <div class="space-y-2.5 text-sm">
+            <div class="flex justify-between py-2 border-b border-blush-50">
+              <span class="text-slate-600">Đã trả thực tế</span>
+              <span id="budget-p1-paid" class="font-bold text-slate-800">0 ₫</span>
+            </div>
+            <div class="flex justify-between py-2 border-b border-blush-50">
+              <span class="text-slate-600">Phần phải chịu</span>
+              <span id="budget-p1-share" class="font-bold text-slate-800">0 ₫</span>
+            </div>
+            <div class="flex justify-between py-2">
+              <span class="text-slate-600 font-bold">Chênh lệch</span>
+              <span id="budget-p1-net" class="font-bold text-mint-500">0 ₫</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="pastel-card p-5 border-mint-200">
+          <div class="flex items-center gap-3 mb-4">
+            <div class="w-12 h-12 rounded-2xl bg-mint-100 text-mint-500 flex items-center justify-center text-xl font-bold">
+              <span id="budget-p2-avatar">B</span>
+            </div>
+            <div>
+              <h3 id="budget-p2-name" class="text-lg font-bold text-slate-800">Thành viên 2</h3>
+              <p class="text-xs text-mint-500 font-semibold">Đã chi trả & phần chịu</p>
+            </div>
+          </div>
+          <div class="space-y-2.5 text-sm">
+            <div class="flex justify-between py-2 border-b border-mint-50">
+              <span class="text-slate-600">Đã trả thực tế</span>
+              <span id="budget-p2-paid" class="font-bold text-slate-800">0 ₫</span>
+            </div>
+            <div class="flex justify-between py-2 border-b border-mint-50">
+              <span class="text-slate-600">Phần phải chịu</span>
+              <span id="budget-p2-share" class="font-bold text-slate-800">0 ₫</span>
+            </div>
+            <div class="flex justify-between py-2">
+              <span class="text-slate-600 font-bold">Chênh lệch</span>
+              <span id="budget-p2-net" class="font-bold text-mint-500">0 ₫</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Ledger Table -->
+      <div class="pastel-card overflow-hidden">
+        <div class="p-4 sm:p-5 border-b border-blush-100 flex items-center justify-between">
+          <h3 class="text-base font-bold text-slate-800">Bảng kê toàn bộ khoản chi</h3>
+          <span class="text-xs font-bold text-slate-400" id="ledger-count">0 khoản</span>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-sm text-left">
+            <thead class="bg-blush-50/70 text-slate-500 text-xs uppercase font-bold">
+              <tr>
+                <th class="px-4 py-3">Khoản chi</th>
+                <th class="px-4 py-3">Người trả</th>
+                <th class="px-4 py-3">Chia tiền</th>
+                <th class="px-4 py-3 text-right">Dự tính</th>
+                <th class="px-4 py-3 text-right">Thực tế</th>
+              </tr>
+            </thead>
+            <tbody id="budget-ledger-body" class="divide-y divide-blush-50">
+              <!-- Populated by JS -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 4: SETTINGS ==================== -->
+    <section id="tab-settings" class="hidden space-y-5">
+      <div>
+        <h2 class="text-xl font-bold text-slate-800 flex items-center gap-2">
+          <i class="fa-solid fa-sliders text-lavender-500"></i> Cài đặt chuyến đi & Đồng bộ
+        </h2>
+        <p class="text-xs sm:text-sm text-slate-500">Tùy chỉnh tên chuyến đi, ngày giờ, tên thành viên, tỷ giá RMB và Phòng chung</p>
+      </div>
+
+      <div class="pastel-card p-5 sm:p-6 max-w-2xl">
+        <form id="form-settings" class="space-y-4">
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">Tên chuyến đi</label>
+            <input type="text" id="set-trip-name" required class="w-full px-4 py-2.5 rounded-xl border-2 border-blush-100 focus:border-blush-300 outline-none text-sm font-semibold" />
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-bold text-slate-600 mb-1">Ngày đi</label>
+              <input type="date" id="set-start-date" required class="w-full px-4 py-2.5 rounded-xl border-2 border-blush-100 focus:border-blush-300 outline-none text-sm font-semibold" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-600 mb-1">Ngày về</label>
+              <input type="date" id="set-end-date" required class="w-full px-4 py-2.5 rounded-xl border-2 border-blush-100 focus:border-blush-300 outline-none text-sm font-semibold" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-bold text-slate-600 mb-1">Tên Thành viên 1</label>
+              <input type="text" id="set-p1-name" required class="w-full px-4 py-2.5 rounded-xl border-2 border-blush-100 focus:border-blush-300 outline-none text-sm font-semibold" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-600 mb-1">Tên Thành viên 2</label>
+              <input type="text" id="set-p2-name" required class="w-full px-4 py-2.5 rounded-xl border-2 border-mint-100 focus:border-mint-300 outline-none text-sm font-semibold" />
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">Tỷ giá quy đổi (1 RMB = ? VNĐ)</label>
+            <input type="number" id="set-rate" min="100" step="10" required class="w-full px-4 py-2.5 rounded-xl border-2 border-lavender-100 focus:border-lavender-200 outline-none text-sm font-bold text-lavender-500" />
+          </div>
+
+          <!-- Room Sync Info -->
+          <div class="p-4 rounded-2xl bg-blush-50/70 border border-blush-100 space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold text-blush-500"><i class="fa-solid fa-cloud-heart mr-1"></i> Mã Phòng Chung (Đồng bộ 2 thiết bị)</span>
+              <span id="sync-status-badge" class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-mint-100 text-mint-500">Đang kết nối</span>
+            </div>
+            <div class="flex gap-2">
+              <input type="text" id="set-room-id" class="flex-1 px-3 py-2 rounded-xl border border-blush-200 bg-white text-xs font-mono font-bold text-slate-700" />
+              <button type="button" onclick="applyRoomId()" class="px-3.5 py-2 rounded-xl bg-white border border-blush-200 hover:bg-blush-100 text-blush-500 text-xs font-bold transition">Đổi phòng</button>
+            </div>
+            <p class="text-[11px] text-slate-500">Cả 2 bạn nhập cùng một <b>Mã Phòng Chung</b> này để xem và chỉnh sửa chung thời gian thực nha!</p>
+          </div>
+
+          <div class="flex flex-wrap gap-2 pt-2">
+            <button type="button" onclick="resetSampleData()" class="px-4 py-2.5 rounded-xl border-2 border-blush-200 hover:bg-blush-50 text-blush-500 text-sm font-bold transition flex items-center gap-1.5">
+              <i class="fa-solid fa-rotate-left"></i> Reset dữ liệu mẫu
+            </button>
+            <button type="submit" class="flex-1 py-2.5 rounded-xl bg-blush-400 hover:bg-blush-500 text-white text-sm font-bold shadow-sm transition">
+              Lưu cài đặt
+            </button>
+          </div>
+        </form>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Mobile Bottom Navigation -->
+  <nav class="md:hidden fixed bottom-0 left-0 right-0 bg-white/95 backdrop-blur-md border-t-2 border-blush-100 z-30 flex items-center justify-around px-2 py-2 shadow-[0_-6px_20px_rgba(251,113,133,0.1)]">
+    <button data-tab="itinerary" class="mobile-nav-tab flex flex-col items-center gap-0.5 px-3 py-1 rounded-xl text-blush-500 font-bold text-[11px]">
+      <i class="fa-solid fa-map-pin text-lg"></i>
+      <span>Lịch trình</span>
+    </button>
+    <button data-tab="tickets" class="mobile-nav-tab flex flex-col items-center gap-0.5 px-3 py-1 rounded-xl text-slate-400 font-bold text-[11px]">
+      <i class="fa-solid fa-plane-departure text-lg"></i>
+      <span>Di chuyển</span>
+    </button>
+    <button data-tab="budget" class="mobile-nav-tab flex flex-col items-center gap-0.5 px-3 py-1 rounded-xl text-slate-400 font-bold text-[11px]">
+      <i class="fa-solid fa-piggy-bank text-lg"></i>
+      <span>Chi phí</span>
+    </button>
+    <button data-tab="settings" class="mobile-nav-tab flex flex-col items-center gap-0.5 px-3 py-1 rounded-xl text-slate-400 font-bold text-[11px]">
+      <i class="fa-solid fa-sliders text-lg"></i>
+      <span>Cài đặt</span>
+    </button>
+  </nav>
+
+  <!-- ==================== MODAL: ITINERARY ITEM ==================== -->
+  <div id="modal-itinerary" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/40 backdrop-blur-sm p-4">
+    <div class="bg-white rounded-3xl border-2 border-blush-100 max-w-lg w-full p-6 shadow-xl space-y-4 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between">
+        <h3 id="modal-itin-title" class="text-lg font-bold text-slate-800">Thêm hoạt động mới</h3>
+        <button onclick="closeModal('modal-itinerary')" class="w-8 h-8 rounded-full hover:bg-blush-50 flex items-center justify-center text-slate-400">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <form id="form-itinerary" class="space-y-3.5">
+        <input type="hidden" id="itin-id" />
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">Ngày</label>
+            <input type="date" id="itin-date" required class="w-full px-3.5 py-2.5 rounded-xl border-2 border-blush-100 focus:border-blush-300 outline-none text-sm font-semibold" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">Giờ</label>
+            <input type="time" id="itin-time" required class="w-full px-3.5 py-2.5 rounded-xl border-2 border-blush-100 focus:border-blush-300 outline-none text-sm font-semibold" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1">Tiêu đề hoạt động</label>
+          <input type="text" id="itin-title" required placeholder="VD: Dạo Bến Thượng Hải ngắm đèn" class="w-full px-3.5 py-2.5 rounded-xl border-2 border-blush-100 focus:border-blush-300 outline-none text-sm font-semibold" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1">Địa điểm</label>
+          <input type="text" id="itin-location" placeholder="VD: The Bund, Thượng Hải" class="w-full px-3.5 py-2.5 rounded-xl border-2 border-blush-100 focus:border-blush-300 outline-none text-sm" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">Dự tính (VNĐ)</label>
+            <input type="number" id="itin-est" min="0" step="1000" value="0" class="w-full px-3.5 py-2.5 rounded-xl border-2 border-blush-100 focus:border-blush-300 outline-none text-sm font-bold" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">Thực tế (VNĐ)</label>
+            <input type="number" id="itin-act" min="0" step="1000" value="0" class="w-full px-3.5 py-2.5 rounded-xl border-2 border-mint-100 focus:border-mint-300 outline-none text-sm font-bold text-mint-500" />
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">Người trả tiền</label>
+            <select id="itin-payer" class="w-full px-3.5 py-2.5 rounded-xl border-2 border-blush-100 outline-none text-sm font-semibold bg-white">
+              <option value="p1">Thành viên 1</option>
+              <option value="p2">Thành viên 2</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">Cách chia tiền</label>
+            <select id="itin-split" class="w-full px-3.5 py-2.5 rounded-xl border-2 border-blush-100 outline-none text-sm font-semibold bg-white">
+              <option value="split">Chia đôi (50/50)</option>
+              <option value="p1">Riêng TV1</option>
+              <option value="p2">Riêng TV2</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1">Ghi chú thêm</label>
+          <textarea id="itin-notes" rows="2" placeholder="Lưu ý nhẹ nhàng, địa chỉ quán ăn ngon..." class="w-full px-3.5 py-2.5 rounded-xl border-2 border-blush-100 focus:border-blush-300 outline-none text-sm"></textarea>
+        </div>
+        <div class="flex gap-2 pt-2">
+          <button type="button" onclick="closeModal('modal-itinerary')" class="px-4 py-2.5 rounded-xl border-2 border-slate-100 hover:bg-slate-50 text-slate-600 text-sm font-bold">Hủy</button>
+          <button type="submit" class="flex-1 py-2.5 rounded-xl bg-blush-400 hover:bg-blush-500 text-white text-sm font-bold">Lưu hoạt động</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: TICKET / TRANSPORT ==================== -->
+  <div id="modal-ticket" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/40 backdrop-blur-sm p-4">
+    <div class="bg-white rounded-3xl border-2 border-blush-100 max-w-lg w-full p-6 shadow-xl space-y-4 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between">
+        <h3 id="modal-ticket-title" class="text-lg font-bold text-slate-800">Thêm chặng di chuyển</h3>
+        <button onclick="closeModal('modal-ticket')" class="w-8 h-8 rounded-full hover:bg-blush-50 flex items-center justify-center text-slate-400">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <form id="form-ticket" class="space-y-3.5">
+        <input type="hidden" id="tkt-id" />
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">Loại phương tiện</label>
+            <select id="tkt-type" class="w-full px-3.5 py-2.5 rounded-xl border-2 border-blush-100 outline-none text-sm font-semibold bg-white">
+              <option value="flight">Máy bay</option>
+              <option value="train">Tàu cao tốc</option>
+              <option value="bus">Xe khách / Bus</option>
+              <option value="other">Khác</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">Mã đặt chỗ (PNR)</label>
+            <input type="text" id="tkt-pnr" placeholder="VD: VN522X" class="w-full px-3.5 py-2.5 rounded-xl border-2 border-blush-100 outline-none text-sm uppercase font-mono font-bold" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1">Hãng / Số hiệu chuyến</label>
+          <input type="text" id="tkt-name" required placeholder="VD: Vietnam Airlines VN522" class="w-full px-3.5 py-2.5 rounded-xl border-2 border-blush-100 outline-none text-sm font-semibold" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">Điểm đi (Sân bay/Ga)</label>
+            <input type="text" id="tkt-from" required placeholder="VD: Đà Nẵng (DAD)" class="w-full px-3.5 py-2.5 rounded-xl border-2 border-blush-100 outline-none text-sm font-semibold" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">Điểm đến (Sân bay/Ga)</label>
+            <input type="text" id="tkt-to" required placeholder="VD: Hà Nội (HAN)" class="w-full px-3.5 py-2.5 rounded-xl border-2 border-blush-100 outline-none text-sm font-semibold" />
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">Giờ đi</label>
+            <input type="datetime-local" id="tkt-dep" class="w-full px-3.5 py-2.5 rounded-xl border-2 border-blush-100 outline-none text-xs font-semibold" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">Giờ đến</label>
+            <input type="datetime-local" id="tkt-arr" class="w-full px-3.5 py-2.5 rounded-xl border-2 border-blush-100 outline-none text-xs font-semibold" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1">Nhà ga / Terminal / Ghi chú</label>
+          <input type="text" id="tkt-terminal" placeholder="VD: Terminal T2 - Quầy D" class="w-full px-3.5 py-2.5 rounded-xl border-2 border-blush-100 outline-none text-sm" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">Dự tính (VNĐ)</label>
+            <input type="number" id="tkt-est" min="0" step="1000" value="0" class="w-full px-3.5 py-2.5 rounded-xl border-2 border-blush-100 outline-none text-sm font-bold" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">Thực tế (VNĐ)</label>
+            <input type="number" id="tkt-act" min="0" step="1000" value="0" class="w-full px-3.5 py-2.5 rounded-xl border-2 border-mint-100 outline-none text-sm font-bold text-mint-500" />
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">Người trả tiền</label>
+            <select id="tkt-payer" class="w-full px-3.5 py-2.5 rounded-xl border-2 border-blush-100 outline-none text-sm font-semibold bg-white">
+              <option value="p1">Thành viên 1</option>
+              <option value="p2">Thành viên 2</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">Cách chia tiền</label>
+            <select id="tkt-split" class="w-full px-3.5 py-2.5 rounded-xl border-2 border-blush-100 outline-none text-sm font-semibold bg-white">
+              <option value="split">Chia đôi (50/50)</option>
+              <option value="p1">Riêng TV1</option>
+              <option value="p2">Riêng TV2</option>
+            </select>
+          </div>
+        </div>
+        <div class="flex gap-2 pt-2">
+          <button type="button" onclick="closeModal('modal-ticket')" class="px-4 py-2.5 rounded-xl border-2 border-slate-100 hover:bg-slate-50 text-slate-600 text-sm font-bold">Hủy</button>
+          <button type="submit" class="flex-1 py-2.5 rounded-xl bg-blush-400 hover:bg-blush-500 text-white text-sm font-bold">Lưu chặng đi</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Firebase & Application Logic -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, doc, setDoc, onSnapshot, collection, addDoc, updateDoc, deleteDoc, getDocs } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    const appId = typeof __app_id !== 'undefined' ? __app_id : 'pastel-travel-planner';
+    const firebaseConfig = {
+      apiKey: "AIzaSyCK-EK7x0dILJbcvZzfbna3tphu2wlgLCA",
+      authDomain: "travel-planner-cn.firebaseapp.com",
+      projectId: "travel-planner-cn",
+      storageBucket: "travel-planner-cn.firebasestorage.app",
+      messagingSenderId: "170002752249",
+      appId: "1:170002752249:web:aec54358fec94f892f7828",
+      measurementId: "G-2DNZHVYEEN"
+    };
+
+    let db = null;
+    let auth = null;
+    let currentUser = null;
+    let useCloud = false;
+    let unsubMeta = null, unsubItin = null, unsubTkt = null;
+
+    // App State
+    let state = {
+      roomId: "shared_trip_51287",
+      currency: "VND", // 'VND' or 'RMB'
+      openDays: { "2026-10-15": true, "2026-10-16": true }, // Default open first 2 days
+      allExpanded: false,
+      trip: {
+        name: "Thượng Hải - Ô Trấn - Hàng Châu",
+        startDate: "2026-10-15",
+        endDate: "2026-10-20",
+        p1Name: "Mình",
+        p2Name: "Bạn thân",
+        rate: 3550
+      },
+      itinerary: [],
+      tickets: []
+    };
+
+    // Sample Data: Relaxed & Popular 2-person itinerary (DAD -> HAN -> PVG | HGH -> HAN -> DAD)
+    const sampleTrip = {
+      name: "Thượng Hải - Ô Trấn - Hàng Châu",
+      startDate: "2026-10-15",
+      endDate: "2026-10-20",
+      p1Name: "Mình",
+      p2Name: "Bạn thân",
+      rate: 3550
+    };
+
+    const sampleTickets = [
+      { id: "tk1", type: "flight", pnr: "DADHAN", name: "Chặng 1: Đà Nẵng → Hà Nội", from: "Đà Nẵng (DAD)", to: "Hà Nội (HAN)", dep: "2026-10-15T06:30", arr: "2026-10-15T07:55", terminal: "Ga T1 • Nhớ tự chỉnh giờ thực tế", estimated: 3000000, actual: 2800000, payer: "p1", split: "split" },
+      { id: "tk2", type: "flight", pnr: "HANPVG", name: "Chặng 2: Hà Nội → Thượng Hải", from: "Hà Nội (HAN)", to: "Thượng Hải (PVG)", dep: "2026-10-15T10:30", arr: "2026-10-15T14:45", terminal: "Ga T2 • Nối chuyến quốc tế", estimated: 7500000, actual: 7200000, payer: "p1", split: "split" },
+      { id: "tk3", type: "train", pnr: "G7301", name: "Tàu cao tốc Thượng Hải → Ô Trấn / Hàng Châu", from: "Shanghai Hongqiao", to: "Tongxiang / Hangzhou East", dep: "2026-10-18T08:30", arr: "2026-10-18T09:20", terminal: "Tàu êm, không phải đi bộ nhiều", estimated: 700000, actual: 650000, payer: "p2", split: "split" },
+      { id: "tk4", type: "flight", pnr: "HGH-HAN", name: "Chặng về 1: Hàng Châu → Hà Nội", from: "Hàng Châu (HGH)", to: "Hà Nội (HAN)", dep: "2026-10-20T12:00", arr: "2026-10-20T14:30", terminal: "Sân bay Tiêu Sơn • Tự nhập giờ", estimated: 6800000, actual: 6800000, payer: "p2", split: "split" },
+      { id: "tk5", type: "flight", pnr: "HANDAD", name: "Chặng về 2: Hà Nội → Đà Nẵng", from: "Hà Nội (HAN)", to: "Đà Nẵng (DAD)", dep: "2026-10-20T17:30", arr: "2026-10-20T18:55", terminal: "Ga T1 • Về nhà nghỉ ngơi", estimated: 2800000, actual: 2600000, payer: "p1", split: "split" }
+    ];
+
+    const sampleItinerary = [
+      // Ngày 15: DAD -> HAN -> PVG
+      { id: "d1-1", date: "2026-10-15", time: "06:30", title: "Bay Đà Nẵng (DAD) → Hà Nội (HAN)", location: "Sân bay Nội Bài", estimated: 0, actual: 0, payer: "p1", split: "split", notes: "Làm thủ tục nối chuyến sang nhà ga T2" },
+      { id: "d1-2", date: "2026-10-15", time: "10:30", title: "Bay nối chuyến Hà Nội (HAN) → Thượng Hải (PVG)", location: "Sân bay Phố Đông", estimated: 0, actual: 0, payer: "p1", split: "split", notes: "Nhớ điền tờ khai nhập cảnh trên máy bay" },
+      { id: "d1-3", date: "2026-10-15", time: "17:00", title: "Về khách sạn check-in & nghỉ ngơi", location: "Quận Hoàng Phố, Thượng Hải", estimated: 3500000, actual: 3400000, payer: "p1", split: "split", notes: "Chọn khách sạn gần ga metro cho đỡ đi bộ" },
+      { id: "d1-4", date: "2026-10-15", time: "19:30", title: "Dạo nhẹ Bến Thượng Hải (The Bund) ngắm đèn", location: "Bến Thượng Hải", estimated: 1000000, actual: 950000, payer: "p2", split: "split", notes: "Ăn tối lẩu nhẹ nhàng & chụp ảnh tháp Minh Châu Phương Đông" },
+      // Ngày 16: Thượng Hải cổ kính & hiện đại
+      { id: "d2-1", date: "2026-10-16", time: "09:30", title: "Tham quan Dự Viên (Yu Garden) & phố cổ", location: "Khu phố cổ Dự Viên", estimated: 400000, actual: 380000, payer: "p1", split: "split", notes: "Bằng phẳng, dễ đi, nhiều góc chụp ảnh xinh" },
+      { id: "d2-2", date: "2026-10-16", time: "13:30", title: "Cà phê & check-in Tân Thiên Địa (Xintiandi)", location: "Tân Thiên Địa", estimated: 600000, actual: 550000, payer: "p2", split: "split", notes: "Phong cách châu Âu nhẹ nhàng, chill buổi chiều" },
+      { id: "d2-3", date: "2026-10-16", time: "18:00", title: "Dạo phố đi bộ Nam Kinh & ăn tối", location: "Nanjing East Road", estimated: 1200000, actual: 1100000, payer: "p1", split: "split", notes: "Mua sắm nhẹ, ăn tiểu long bao" },
+      // Ngày 17: Disneyland hoặc phố cổ chill
+      { id: "d3-1", date: "2026-10-17", time: "09:00", title: "Vui chơi Disneyland Thượng Hải (hoặc dạo Vũ Khang Lộ)", location: "Shanghai Disneyland", estimated: 3800000, actual: 3800000, payer: "p2", split: "split", notes: "Nếu không đi Disneyland có thể đổi sang check-in đường Vũ Khang (Wukang Road) rất xinh" },
+      { id: "d3-2", date: "2026-10-17", time: "20:00", title: "Xem pháo hoa & về khách sạn nghỉ ngơi", location: "Lâu đài Enchanted Storybook", estimated: 500000, actual: 450000, payer: "p1", split: "split", notes: "Giữ sức cho ngày hôm sau đi Ô Trấn" },
+      // Ngày 18: Ô Trấn (Tây Sách)
+      { id: "d4-1", date: "2026-10-18", time: "08:30", title: "Di chuyển đi cổ trấn Ô Trấn", location: "Ô Trấn, Chiết Giang", estimated: 600000, actual: 600000, payer: "p1", split: "split", notes: "Đi tàu cao tốc + taxi tới thẳng cổng Tây Sách" },
+      { id: "d4-2", date: "2026-10-18", time: "14:00", title: "Check-in Tây Sách & đi thuyền trên kênh", location: "Tây Sách, Ô Trấn", estimated: 1500000, actual: 1500000, payer: "p2", split: "split", notes: "Đường bằng phẳng, không leo núi" },
+      { id: "d4-3", date: "2026-10-18", time: "18:30", title: "Ngắm đèn lồng đêm Ô Trấn & ăn tối ven sông", location: "Tây Sách về đêm", estimated: 900000, actual: 850000, payer: "p1", split: "split", notes: "Khung cảnh lãng mạn nhất chuyến đi ✨" },
+      // Ngày 19: Hàng Châu
+      { id: "d5-1", date: "2026-10-19", time: "09:30", title: "Di chuyển sang Hàng Châu & du thuyền Tây Hồ", location: "Tây Hồ (West Lake)", estimated: 700000, actual: 650000, payer: "p2", split: "split", notes: "Ngồi thuyền ngắm cảnh cực chill, không mệt" },
+      { id: "d5-2", date: "2026-10-19", time: "14:30", title: "Tham quan Chùa Linh Ẩn (nhẹ nhàng) hoặc uống trà Long Tỉnh", location: "Hàng Châu", estimated: 500000, actual: 450000, payer: "p1", split: "split", notes: "Có xe điện trong khu du lịch nên rất nhàn" },
+      { id: "d5-3", date: "2026-10-19", time: "18:00", title: "Dạo phố cổ Hà Phường & mua quà mang về", location: "Hefang Street", estimated: 1000000, actual: 900000, payer: "p2", split: "split", notes: "Mua trà Long Tỉnh, bánh đặc sản Hàng Châu" },
+      // Ngày 20: Hàng Châu -> Hà Nội -> Đà Nẵng
+      { id: "d6-1", date: "2026-10-20", time: "09:30", title: "Ra sân bay Tiêu Sơn Hàng Châu (HGH)", location: "Sân bay HGH", estimated: 300000, actual: 280000, payer: "p1", split: "split", notes: "Hoàn thuế (nếu có) trước khi bay" },
+      { id: "d6-2", date: "2026-10-20", time: "12:00", title: "Bay Hàng Châu (HGH) → Hà Nội (HAN) → Đà Nẵng (DAD)", location: "Về nhà bình an 💕", estimated: 0, actual: 0, payer: "p1", split: "split", notes: "Kết thúc chuyến đi vui vẻ!" }
+    ];
+
+    // Currency Formatter (supports VND & RMB)
+    const formatMoney = (vndAmount) => {
+      const val = Number(vndAmount) || 0;
+      if (state.currency === 'RMB') {
+        const rate = Number(state.trip.rate) || 3550;
+        const rmb = val / rate;
+        return '¥' + rmb.toLocaleString('en-US', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+      }
+      return Math.round(val).toLocaleString('vi-VN') + ' ₫';
+    };
+
+    const formatDateVN = (dateStr) => {
+      if (!dateStr) return '--/--/----';
+      const [y, m, d] = dateStr.split('-');
+      return `${d}/${m}/${y}`;
+    };
+
+    const formatDateTimeVN = (dtStr) => {
+      if (!dtStr) return 'Tự nhập giờ';
+      const [datePart, timePart] = dtStr.split('T');
+      return `${timePart || ''} • ${formatDateVN(datePart)}`;
+    };
+
+    const showToast = (msg, isError = false) => {
+      const toast = document.getElementById('toast');
+      document.getElementById('toast-msg').textContent = msg;
+      document.getElementById('toast-icon').className = isError ? 'fa-solid fa-circle-exclamation text-rose-400' : 'fa-solid fa-heart text-blush-400';
+      toast.classList.remove('translate-y-[-140%]', 'opacity-0');
+      setTimeout(() => toast.classList.add('translate-y-[-140%]', 'opacity-0'), 2400);
+    };
+
+    const hideLoading = () => {
+      const el = document.getElementById('loading-overlay');
+      if (el) {
+        el.classList.add('opacity-0');
+        setTimeout(() => el.classList.add('hidden'), 300);
+      }
+    };
+
+    // Currency Toggle
+    window.toggleCurrency = () => {
+      state.currency = state.currency === 'VND' ? 'RMB' : 'VND';
+      document.getElementById('currency-label').textContent = state.currency;
+      renderAll();
+      showToast(`Đã chuyển hiển thị sang ${state.currency === 'RMB' ? 'RMB (¥)' : 'VNĐ (₫)'}`);
+    };
+
+    // Tabs
+    window.switchTab = (tabName) => {
+      ['itinerary', 'tickets', 'budget', 'settings'].forEach(t => {
+        const sec = document.getElementById(`tab-${t}`);
+        if (sec) sec.classList.toggle('hidden', t !== tabName);
+      });
+      document.querySelectorAll('.nav-tab').forEach(btn => {
+        if (btn.dataset.tab === tabName) {
+          btn.classList.add('tab-active');
+          btn.classList.remove('text-slate-600');
+        } else {
+          btn.classList.remove('tab-active');
+          btn.classList.add('text-slate-600');
+        }
+      });
+      document.querySelectorAll('.mobile-nav-tab').forEach(btn => {
+        if (btn.dataset.tab === tabName) {
+          btn.classList.add('text-blush-500');
+          btn.classList.remove('text-slate-400');
+        } else {
+          btn.classList.remove('text-blush-500');
+          btn.classList.add('text-slate-400');
+        }
+      });
+      if (tabName === 'settings') fillSettingsForm();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    };
+
+    window.openSettingsModal = () => switchTab('settings');
+
+    document.querySelectorAll('.nav-tab, .mobile-nav-tab').forEach(btn => {
+      btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+    });
+
+    // Accordion Toggle
+    window.toggleDayAccordion = (dateStr) => {
+      state.openDays[dateStr] = !state.openDays[dateStr];
+      const el = document.getElementById(`acc-${dateStr}`);
+      if (el) el.classList.toggle('accordion-open', !!state.openDays[dateStr]);
+    };
+
+    window.toggleAllAccordions = () => {
+      state.allExpanded = !state.allExpanded;
+      const dates = [...new Set(state.itinerary.map(i => i.date))];
+      dates.forEach(d => {
+        state.openDays[d] = state.allExpanded;
+        const el = document.getElementById(`acc-${d}`);
+        if (el) el.classList.toggle('accordion-open', state.allExpanded);
+      });
+    };
+
+    // Modals
+    window.openModal = (id) => {
+      const m = document.getElementById(id);
+      if (m) { m.classList.remove('hidden'); m.classList.add('flex'); }
+    };
+    window.closeModal = (id) => {
+      const m = document.getElementById(id);
+      if (m) { m.classList.add('hidden'); m.classList.remove('flex'); }
+    };
+
+    const updatePayerOptions = () => {
+      const p1 = state.trip.p1Name || 'TV1';
+      const p2 = state.trip.p2Name || 'TV2';
+      ['itin-payer', 'tkt-payer'].forEach(id => {
+        const s = document.getElementById(id);
+        if (s) { s.options[0].text = p1; s.options[1].text = p2; }
+      });
+      ['itin-split', 'tkt-split'].forEach(id => {
+        const s = document.getElementById(id);
+        if (s) {
+          s.options[0].text = 'Chia đôi (50/50)';
+          s.options[1].text = `Riêng ${p1}`;
+          s.options[2].text = `Riêng ${p2}`;
+        }
+      });
+    };
+
+    window.openItineraryModal = (id = null, defaultDate = null) => {
+      updatePayerOptions();
+      document.getElementById('form-itinerary').reset();
+      if (id) {
+        const item = state.itinerary.find(i => i.id === id);
+        if (!item) return;
+        document.getElementById('modal-itin-title').textContent = 'Chỉnh sửa hoạt động';
+        document.getElementById('itin-id').value = item.id;
+        document.getElementById('itin-date').value = item.date;
+        document.getElementById('itin-time').value = item.time;
+        document.getElementById('itin-title').value = item.title;
+        document.getElementById('itin-location').value = item.location || '';
+        document.getElementById('itin-est').value = item.estimated || 0;
+        document.getElementById('itin-act').value = item.actual || 0;
+        document.getElementById('itin-payer').value = item.payer || 'p1';
+        document.getElementById('itin-split').value = item.split || 'split';
+        document.getElementById('itin-notes').value = item.notes || '';
+      } else {
+        document.getElementById('modal-itin-title').textContent = 'Thêm hoạt động mới';
+        document.getElementById('itin-id').value = '';
+        document.getElementById('itin-date').value = defaultDate || state.trip.startDate;
+        document.getElementById('itin-time').value = '09:00';
+      }
+      openModal('modal-itinerary');
+    };
+
+    window.openTicketModal = (id = null) => {
+      updatePayerOptions();
+      document.getElementById('form-ticket').reset();
+      if (id) {
+        const t = state.tickets.find(x => x.id === id);
+        if (!t) return;
+        document.getElementById('modal-ticket-title').textContent = 'Sửa chặng di chuyển';
+        document.getElementById('tkt-id').value = t.id;
+        document.getElementById('tkt-type').value = t.type || 'flight';
+        document.getElementById('tkt-pnr').value = t.pnr || '';
+        document.getElementById('tkt-name').value = t.name;
+        document.getElementById('tkt-from').value = t.from;
+        document.getElementById('tkt-to').value = t.to;
+        document.getElementById('tkt-dep').value = t.dep || '';
+        document.getElementById('tkt-arr').value = t.arr || '';
+        document.getElementById('tkt-terminal').value = t.terminal || '';
+        document.getElementById('tkt-est').value = t.estimated || 0;
+        document.getElementById('tkt-act').value = t.actual || 0;
+        document.getElementById('tkt-payer').value = t.payer || 'p1';
+        document.getElementById('tkt-split').value = t.split || 'split';
+      } else {
+        document.getElementById('modal-ticket-title').textContent = 'Thêm chặng di chuyển';
+        document.getElementById('tkt-id').value = '';
+      }
+      openModal('modal-ticket');
+    };
+
+    const fillSettingsForm = () => {
+      document.getElementById('set-trip-name').value = state.trip.name;
+      document.getElementById('set-start-date').value = state.trip.startDate;
+      document.getElementById('set-end-date').value = state.trip.endDate;
+      document.getElementById('set-p1-name').value = state.trip.p1Name;
+      document.getElementById('set-p2-name').value = state.trip.p2Name;
+      document.getElementById('set-rate').value = state.trip.rate || 3550;
+      document.getElementById('set-room-id').value = state.roomId;
+    };
+
+    // Budget Calculation
+    const calculateBudget = () => {
+      let totalEst = 0, totalAct = 0;
+      let p1Paid = 0, p2Paid = 0, p1Share = 0, p2Share = 0;
+      const process = (item) => {
+        const est = Number(item.estimated) || 0;
+        const act = Number(item.actual) || 0;
+        totalEst += est; totalAct += act;
+        if (item.payer === 'p1') p1Paid += act; else if (item.payer === 'p2') p2Paid += act;
+        if (item.split === 'split') { p1Share += act / 2; p2Share += act / 2; }
+        else if (item.split === 'p1') p1Share += act;
+        else if (item.split === 'p2') p2Share += act;
+      };
+      state.itinerary.forEach(process);
+      state.tickets.forEach(process);
+      return { totalEst, totalAct, p1Paid, p2Paid, p1Share, p2Share, p1Net: p1Paid - p1Share, p2Net: p2Paid - p2Share };
+    };
+
+    // Render All Views
+    const renderAll = () => {
+      const { trip, itinerary, tickets } = state;
+      const b = calculateBudget();
+
+      // Header & Mini Stats
+      document.getElementById('header-trip-name').textContent = trip.name;
+      document.getElementById('header-trip-dates').innerHTML = `<i class="fa-regular fa-calendar"></i> <span>${formatDateVN(trip.startDate)} - ${formatDateVN(trip.endDate)}</span>`;
+      document.getElementById('banner-trip-title').textContent = trip.name;
+      document.getElementById('mini-est').textContent = formatMoney(b.totalEst);
+      document.getElementById('mini-act').textContent = formatMoney(b.totalAct);
+      document.getElementById('mini-rate').textContent = `1 RMB = ${(Number(trip.rate) || 3550).toLocaleString('vi-VN')} ₫`;
+      document.getElementById('budget-curr-hint').textContent = state.currency === 'RMB' ? 'RMB (¥)' : 'VNĐ (₫)';
+
+      // Accordion Itinerary grouped by date
+      const accContainer = document.getElementById('itinerary-accordion-list');
+      const dates = [...new Set(itinerary.map(i => i.date))].sort();
+      if (dates.length === 0) {
+        accContainer.innerHTML = `<div class="pastel-card p-8 text-center text-slate-400 font-semibold">Chưa có hoạt động nào. Nhấn "Thêm hoạt động" nha!</div>`;
+      } else {
+        accContainer.innerHTML = dates.map((dateStr, idx) => {
+          const dayItems = itinerary.filter(i => i.date === dateStr).sort((a, b) => a.time.localeCompare(b.time));
+          const dayEst = dayItems.reduce((s, x) => s + (Number(x.estimated) || 0), 0);
+          const dayAct = dayItems.reduce((s, x) => s + (Number(x.actual) || 0), 0);
+          const isOpen = !!state.openDays[dateStr];
+          return `
+            <div id="acc-${dateStr}" class="pastel-card overflow-hidden ${isOpen ? 'accordion-open' : ''}">
+              <!-- Accordion Header -->
+              <button onclick="toggleDayAccordion('${dateStr}')" class="w-full px-5 py-4 flex items-center justify-between gap-3 hover:bg-blush-50/40 transition text-left">
+                <div class="flex items-center gap-3 min-w-0">
+                  <div class="w-10 h-10 rounded-2xl bg-blush-100 text-blush-500 font-bold text-xs flex flex-col items-center justify-center shrink-0">
+                    <span>Ngày</span>
+                    <span class="text-sm leading-none">${idx + 1}</span>
+                  </div>
+                  <div class="min-w-0">
+                    <h3 class="text-base font-bold text-slate-800 truncate">${formatDateVN(dateStr)}</h3>
+                    <p class="text-xs text-slate-500 font-semibold">${dayItems.length} hoạt động • Chi: <span class="text-mint-500 font-bold">${formatMoney(dayAct)}</span></p>
+                  </div>
+                </div>
+                <div class="flex items-center gap-3 shrink-0">
+                  <span class="hidden sm:inline-block text-xs font-bold text-slate-400">Dự tính: ${formatMoney(dayEst)}</span>
+                  <div class="w-8 h-8 rounded-full bg-blush-50 text-blush-400 flex items-center justify-center">
+                    <i class="fa-solid fa-chevron-down accordion-arrow text-xs"></i>
+                  </div>
+                </div>
+              </button>
+
+              <!-- Accordion Body -->
+              <div class="accordion-content bg-cream/40 border-t border-blush-50">
+                <div class="p-4 sm:p-5 space-y-3">
+                  ${dayItems.map(item => {
+                    const payerName = item.payer === 'p1' ? trip.p1Name : trip.p2Name;
+                    const splitLabel = item.split === 'split' ? 'Chia đôi' : (item.split === 'p1' ? `Riêng ${trip.p1Name}` : `Riêng ${trip.p2Name}`);
+                    return `
+                      <div class="bg-white rounded-2xl p-4 border border-blush-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-sm">
+                        <div class="flex gap-3">
+                          <span class="px-2.5 py-1 h-fit rounded-xl bg-lavender-50 text-lavender-500 font-bold text-xs shrink-0">${item.time}</span>
+                          <div>
+                            <h4 class="text-sm sm:text-base font-bold text-slate-800">${item.title}</h4>
+                            ${item.location ? `<p class="text-xs text-slate-500 mt-0.5"><i class="fa-solid fa-location-dot text-blush-300 mr-1"></i>${item.location}</p>` : ''}
+                            ${item.notes ? `<p class="text-xs text-slate-600 mt-1.5 bg-blush-50/60 px-2.5 py-1 rounded-lg inline-block">${item.notes}</p>` : ''}
+                            <div class="flex flex-wrap gap-1.5 mt-2">
+                              <span class="px-2 py-0.5 rounded-full text-[11px] font-bold ${item.payer === 'p1' ? 'bg-blush-50 text-blush-500' : 'bg-mint-50 text-mint-500'}">Trả: ${payerName}</span>
+                              <span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-slate-100 text-slate-500">${splitLabel}</span>
+                            </div>
+                          </div>
+                        </div>
+                        <div class="flex sm:flex-col items-center sm:items-end justify-between border-t sm:border-t-0 pt-2.5 sm:pt-0 border-blush-50 shrink-0">
+                          <div class="text-left sm:text-right">
+                            <p class="text-[11px] text-slate-400 font-semibold">Dự tính: ${formatMoney(item.estimated)}</p>
+                            <p class="text-sm font-bold text-mint-500">${formatMoney(item.actual)}</p>
+                          </div>
+                          <div class="flex gap-1 mt-1.5">
+                            <button onclick="openItineraryModal('${item.id}')" class="p-1.5 rounded-lg text-slate-400 hover:bg-blush-50 hover:text-blush-500 transition"><i class="fa-solid fa-pen text-xs"></i></button>
+                            <button onclick="deleteItinerary('${item.id}')" class="p-1.5 rounded-lg text-slate-400 hover:bg-rose-50 hover:text-rose-500 transition"><i class="fa-solid fa-trash text-xs"></i></button>
+                          </div>
+                        </div>
+                      </div>
+                    `;
+                  }).join('')}
+                  <button onclick="openItineraryModal(null, '${dateStr}')" class="w-full py-2.5 rounded-xl border-2 border-dashed border-blush-200 hover:bg-white text-blush-400 text-xs font-bold transition flex items-center justify-center gap-1.5">
+                    <i class="fa-solid fa-plus"></i> Thêm hoạt động cho ngày ${formatDateVN(dateStr)}
+                  </button>
+                </div>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      // Tickets List
+      const tktContainer = document.getElementById('tickets-list');
+      const sortedTickets = [...tickets].sort((a, b) => (a.dep || '').localeCompare(b.dep || ''));
+      if (sortedTickets.length === 0) {
+        tktContainer.innerHTML = `<div class="col-span-2 pastel-card p-8 text-center text-slate-400 font-semibold">Chưa có chặng di chuyển nào.</div>`;
+      } else {
+        const iconMap = {
+          flight: { icon: 'fa-plane', cls: 'bg-sky-50 text-sky-500' },
+          train: { icon: 'fa-train', cls: 'bg-mint-50 text-mint-500' },
+          bus: { icon: 'fa-bus', cls: 'bg-amber-50 text-amber-500' },
+          other: { icon: 'fa-ticket', cls: 'bg-lavender-50 text-lavender-500' }
+        };
+        tktContainer.innerHTML = sortedTickets.map(t => {
+          const meta = iconMap[t.type] || iconMap.other;
+          const payerName = t.payer === 'p1' ? trip.p1Name : trip.p2Name;
+          return `
+            <div class="pastel-card p-4 sm:p-5 flex flex-col justify-between gap-3">
+              <div class="flex items-start justify-between gap-2">
+                <div class="flex items-center gap-3">
+                  <div class="w-10 h-10 rounded-2xl ${meta.cls} flex items-center justify-center shrink-0"><i class="fa-solid ${meta.icon}"></i></div>
+                  <div>
+                    <h4 class="text-sm sm:text-base font-bold text-slate-800">${t.name}</h4>
+                    <p class="text-xs font-mono font-bold text-slate-400">PNR: <span class="text-blush-500">${t.pnr || '---'}</span></p>
+                  </div>
+                </div>
+                <div class="flex gap-1">
+                  <button onclick="openTicketModal('${t.id}')" class="p-1.5 rounded-lg text-slate-400 hover:bg-blush-50 hover:text-blush-500"><i class="fa-solid fa-pen text-xs"></i></button>
+                  <button onclick="deleteTicket('${t.id}')" class="p-1.5 rounded-lg text-slate-400 hover:bg-rose-50 hover:text-rose-500"><i class="fa-solid fa-trash text-xs"></i></button>
+                </div>
+              </div>
+              <div class="bg-cream rounded-2xl p-3 flex items-center justify-between text-xs sm:text-sm border border-blush-100">
+                <div>
+                  <p class="font-bold text-slate-800">${t.from}</p>
+                  <p class="text-[11px] text-slate-500 font-semibold">${formatDateTimeVN(t.dep)}</p>
+                </div>
+                <i class="fa-solid fa-arrow-right-long text-blush-300 px-2"></i>
+                <div class="text-right">
+                  <p class="font-bold text-slate-800">${t.to}</p>
+                  <p class="text-[11px] text-slate-500 font-semibold">${formatDateTimeVN(t.arr)}</p>
+                </div>
+              </div>
+              ${t.terminal ? `<p class="text-xs text-slate-500"><i class="fa-solid fa-circle-info text-mint-400 mr-1"></i>${t.terminal}</p>` : ''}
+              <div class="flex items-center justify-between pt-1 border-t border-blush-50 text-xs">
+                <span class="px-2 py-0.5 rounded-full font-bold ${t.payer === 'p1' ? 'bg-blush-50 text-blush-500' : 'bg-mint-50 text-mint-500'}">Trả: ${payerName}</span>
+                <div class="text-right">
+                  <span class="text-slate-400 mr-2">Dự: ${formatMoney(t.estimated)}</span>
+                  <span class="font-bold text-slate-800 text-sm">${formatMoney(t.actual)}</span>
+                </div>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      // Budget Tab
+      let settlementHTML = '';
+      if (Math.abs(b.p1Net) < 100) {
+        settlementHTML = `<p class="text-base font-bold text-mint-500"><i class="fa-solid fa-heart mr-1"></i> Hai bạn đã cân bằng chi phí hoàn toàn!</p>`;
+      } else if (b.p1Net > 0) {
+        settlementHTML = `
+          <p class="text-xs font-bold text-blush-400 uppercase mb-1">Kết luận chia tiền</p>
+          <p class="text-sm sm:text-base font-bold text-slate-700"><span class="text-mint-500">${trip.p2Name}</span> cần chuyển lại <span class="text-blush-500">${trip.p1Name}</span></p>
+          <p class="text-2xl sm:text-3xl font-extrabold text-slate-800 mt-1">${formatMoney(Math.abs(b.p1Net))}</p>
+        `;
+      } else {
+        settlementHTML = `
+          <p class="text-xs font-bold text-blush-400 uppercase mb-1">Kết luận chia tiền</p>
+          <p class="text-sm sm:text-base font-bold text-slate-700"><span class="text-blush-500">${trip.p1Name}</span> cần chuyển lại <span class="text-mint-500">${trip.p2Name}</span></p>
+          <p class="text-2xl sm:text-3xl font-extrabold text-slate-800 mt-1">${formatMoney(Math.abs(b.p2Net))}</p>
+        `;
+      }
+      document.getElementById('budget-settlement-card').innerHTML = settlementHTML;
+
+      document.getElementById('budget-p1-name').textContent = trip.p1Name;
+      document.getElementById('budget-p1-avatar').textContent = trip.p1Name.charAt(0).toUpperCase();
+      document.getElementById('budget-p1-paid').textContent = formatMoney(b.p1Paid);
+      document.getElementById('budget-p1-share').textContent = formatMoney(b.p1Share);
+      const p1NetEl = document.getElementById('budget-p1-net');
+      p1NetEl.textContent = (b.p1Net >= 0 ? '+' : '') + formatMoney(b.p1Net);
+      p1NetEl.className = b.p1Net >= 0 ? 'font-bold text-mint-500' : 'font-bold text-rose-400';
+
+      document.getElementById('budget-p2-name').textContent = trip.p2Name;
+      document.getElementById('budget-p2-avatar').textContent = trip.p2Name.charAt(0).toUpperCase();
+      document.getElementById('budget-p2-paid').textContent = formatMoney(b.p2Paid);
+      document.getElementById('budget-p2-share').textContent = formatMoney(b.p2Share);
+      const p2NetEl = document.getElementById('budget-p2-net');
+      p2NetEl.textContent = (b.p2Net >= 0 ? '+' : '') + formatMoney(b.p2Net);
+      p2NetEl.className = b.p2Net >= 0 ? 'font-bold text-mint-500' : 'font-bold text-rose-400';
+
+      const rows = [
+        ...itinerary.filter(i => i.estimated > 0 || i.actual > 0).map(i => ({ title: i.title, payer: i.payer, split: i.split, est: i.estimated, act: i.actual })),
+        ...tickets.filter(t => t.estimated > 0 || t.actual > 0).map(t => ({ title: t.name, payer: t.payer, split: t.split, est: t.estimated, act: t.actual }))
+      ];
+      document.getElementById('ledger-count').textContent = `${rows.length} khoản`;
+      document.getElementById('budget-ledger-body').innerHTML = rows.length === 0
+        ? `<tr><td colspan="5" class="px-4 py-6 text-center text-slate-400">Chưa có khoản chi nào.</td></tr>`
+        : rows.map(r => {
+            const payerName = r.payer === 'p1' ? trip.p1Name : trip.p2Name;
+            const splitLabel = r.split === 'split' ? 'Chia đôi' : (r.split === 'p1' ? `Riêng ${trip.p1Name}` : `Riêng ${trip.p2Name}`);
+            return `
+              <tr class="hover:bg-blush-50/40">
+                <td class="px-4 py-3 font-bold text-slate-700">${r.title}</td>
+                <td class="px-4 py-3"><span class="px-2 py-0.5 rounded-full text-[11px] font-bold ${r.payer === 'p1' ? 'bg-blush-50 text-blush-500' : 'bg-mint-50 text-mint-500'}">${payerName}</span></td>
+                <td class="px-4 py-3 text-xs text-slate-500 font-semibold">${splitLabel}</td>
+                <td class="px-4 py-3 text-right text-slate-400 font-semibold">${formatMoney(r.est)}</td>
+                <td class="px-4 py-3 text-right font-bold text-slate-800">${formatMoney(r.act)}</td>
+              </tr>
+            `;
+          }).join('');
+    };
+
+    // Firestore Helpers (scoped by roomId)
+    const roomCol = (sub) => collection(db, 'artifacts', appId, 'public', 'data', `${state.roomId}_${sub}`);
+    const roomDoc = (sub, id) => doc(db, 'artifacts', appId, 'public', 'data', `${state.roomId}_${sub}`, id);
+
+    // Handlers
+    document.getElementById('form-settings').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const updated = {
+        name: document.getElementById('set-trip-name').value.trim(),
+        startDate: document.getElementById('set-start-date').value,
+        endDate: document.getElementById('set-end-date').value,
+        p1Name: document.getElementById('set-p1-name').value.trim() || 'TV1',
+        p2Name: document.getElementById('set-p2-name').value.trim() || 'TV2',
+        rate: Number(document.getElementById('set-rate').value) || 3550
+      };
+      try {
+        if (useCloud) {
+          await setDoc(roomDoc('meta', 'main'), updated);
+        } else {
+          state.trip = updated;
+          renderAll();
+        }
+        showToast('Đã lưu cài đặt!');
+      } catch (err) {
+        showToast('Lỗi khi lưu cài đặt', true);
+      }
+    });
+
+    window.applyRoomId = () => {
+      const val = document.getElementById('set-room-id').value.trim().replace(/[^a-zA-Z0-9-_]/g, '');
+      if (!val) return showToast('Mã phòng không hợp lệ', true);
+      state.roomId = val;
+      if (useCloud) attachRoomListeners();
+      showToast(`Đã chuyển sang phòng: ${val}`);
+    };
+
+    document.getElementById('form-itinerary').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const id = document.getElementById('itin-id').value;
+      const data = {
+        date: document.getElementById('itin-date').value,
+        time: document.getElementById('itin-time').value,
+        title: document.getElementById('itin-title').value.trim(),
+        location: document.getElementById('itin-location').value.trim(),
+        estimated: Number(document.getElementById('itin-est').value) || 0,
+        actual: Number(document.getElementById('itin-act').value) || 0,
+        payer: document.getElementById('itin-payer').value,
+        split: document.getElementById('itin-split').value,
+        notes: document.getElementById('itin-notes').value.trim()
+      };
+      state.openDays[data.date] = true;
+      try {
+        if (useCloud) {
+          if (id) await updateDoc(roomDoc('itinerary', id), data);
+          else await addDoc(roomCol('itinerary'), data);
+        } else {
+          if (id) {
+            const idx = state.itinerary.findIndex(i => i.id === id);
+            if (idx > -1) state.itinerary[idx] = { id, ...data };
+          } else state.itinerary.push({ id: 'it-' + Date.now(), ...data });
+          renderAll();
+        }
+        closeModal('modal-itinerary');
+        showToast(id ? 'Đã cập nhật hoạt động' : 'Đã thêm hoạt động mới');
+      } catch (err) {
+        showToast('Không thể lưu hoạt động', true);
+      }
+    });
+
+    window.deleteItinerary = async (id) => {
+      try {
+        if (useCloud) await deleteDoc(roomDoc('itinerary', id));
+        else { state.itinerary = state.itinerary.filter(i => i.id !== id); renderAll(); }
+        showToast('Đã xóa hoạt động');
+      } catch (err) { showToast('Lỗi khi xóa', true); }
+    };
+
+    document.getElementById('form-ticket').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const id = document.getElementById('tkt-id').value;
+      const data = {
+        type: document.getElementById('tkt-type').value,
+        pnr: document.getElementById('tkt-pnr').value.trim().toUpperCase(),
+        name: document.getElementById('tkt-name').value.trim(),
+        from: document.getElementById('tkt-from').value.trim(),
+        to: document.getElementById('tkt-to').value.trim(),
+        dep: document.getElementById('tkt-dep').value,
+        arr: document.getElementById('tkt-arr').value,
+        terminal: document.getElementById('tkt-terminal').value.trim(),
+        estimated: Number(document.getElementById('tkt-est').value) || 0,
+        actual: Number(document.getElementById('tkt-act').value) || 0,
+        payer: document.getElementById('tkt-payer').value,
+        split: document.getElementById('tkt-split').value
+      };
+      try {
+        if (useCloud) {
+          if (id) await updateDoc(roomDoc('tickets', id), data);
+          else await addDoc(roomCol('tickets'), data);
+        } else {
+          if (id) {
+            const idx = state.tickets.findIndex(t => t.id === id);
+            if (idx > -1) state.tickets[idx] = { id, ...data };
+          } else state.tickets.push({ id: 'tk-' + Date.now(), ...data });
+          renderAll();
+        }
+        closeModal('modal-ticket');
+        showToast(id ? 'Đã cập nhật chặng đi' : 'Đã thêm chặng đi mới');
+      } catch (err) {
+        showToast('Không thể lưu chặng đi', true);
+      }
+    });
+
+    window.deleteTicket = async (id) => {
+      try {
+        if (useCloud) await deleteDoc(roomDoc('tickets', id));
+        else { state.tickets = state.tickets.filter(t => t.id !== id); renderAll(); }
+        showToast('Đã xóa chặng di chuyển');
+      } catch (err) { showToast('Lỗi khi xóa', true); }
+    };
+
+    window.resetSampleData = async () => {
+      try {
+        if (useCloud) {
+          await setDoc(roomDoc('meta', 'main'), sampleTrip);
+          for (const item of sampleItinerary) {
+            const { id, ...rest } = item;
+            await setDoc(roomDoc('itinerary', id), rest);
+          }
+          for (const tkt of sampleTickets) {
+            const { id, ...rest } = tkt;
+            await setDoc(roomDoc('tickets', id), rest);
+          }
+        } else {
+          state.trip = { ...sampleTrip };
+          state.itinerary = [...sampleItinerary];
+          state.tickets = [...sampleTickets];
+          renderAll();
+        }
+        fillSettingsForm();
+        showToast('Đã khôi phục dữ liệu mẫu pastel!');
+      } catch (err) {
+        showToast('Lỗi khi reset dữ liệu', true);
+      }
+    };
+
+    const attachRoomListeners = async () => {
+      if (unsubMeta) unsubMeta();
+      if (unsubItin) unsubItin();
+      if (unsubTkt) unsubTkt();
+
+      const itinSnap = await getDocs(roomCol('itinerary'));
+      const tktSnap = await getDocs(roomCol('tickets'));
+      if (itinSnap.empty && tktSnap.empty) {
+        await window.resetSampleData();
+      }
+
+      unsubMeta = onSnapshot(roomDoc('meta', 'main'), (snap) => {
+        if (snap.exists()) { state.trip = snap.data(); renderAll(); fillSettingsForm(); }
+      }, (err) => console.error('Meta error:', err));
+
+      unsubItin = onSnapshot(roomCol('itinerary'), (snap) => {
+        state.itinerary = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+        renderAll();
+      }, (err) => console.error('Itin error:', err));
+
+      unsubTkt = onSnapshot(roomCol('tickets'), (snap) => {
+        state.tickets = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+        renderAll();
+      }, (err) => console.error('Tkt error:', err));
+    };
+
+    const initApp = async () => {
+      if (firebaseConfig) {
+        try {
+          const app = initializeApp(firebaseConfig);
+          db = getFirestore(app);
+          auth = getAuth(app);
+          if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+            const cred = await signInWithCustomToken(auth, __initial_auth_token);
+            currentUser = cred.user;
+          } else {
+            try {
+              const cred = await signInAnonymously(auth);
+              currentUser = cred.user;
+            } catch (authErr) {
+              console.warn('Anonymous auth not enabled, continuing in test-mode Firestore:', authErr);
+            }
+          }
+          useCloud = true;
+          const badge = document.getElementById('sync-status-badge');
+          if (badge) badge.textContent = 'Đám mây • Trực tuyến';
+          await attachRoomListeners();
+        } catch (err) {
+          console.error('Firebase fallback:', err);
+          const badge = document.getElementById('sync-status-badge');
+          if (badge) {
+            badge.textContent = 'Chế độ ngoại tuyến';
+            badge.className = 'px-2 py-0.5 rounded-full text-[11px] font-bold bg-blush-100 text-blush-500';
+          }
+          state.trip = { ...sampleTrip };
+          state.itinerary = [...sampleItinerary];
+          state.tickets = [...sampleTickets];
+          renderAll();
+        }
+      } else {
+        state.trip = { ...sampleTrip };
+        state.itinerary = [...sampleItinerary];
+        state.tickets = [...sampleTickets];
+        renderAll();
+      }
+      fillSettingsForm();
+      hideLoading();
+    };
+
+    // ==================== PIN LOCK LOGIC ====================
+    const REQUIRED_PIN = '51287';
+    const PIN_STORAGE_KEY = 'travel_planner_pin_unlocked';
+    let currentPin = '';
+
+    const updatePinDots = () => {
+      const dots = document.querySelectorAll('.pin-dot');
+      dots.forEach((dot, idx) => {
+        if (idx < currentPin.length) {
+          dot.classList.add('bg-blush-400', 'border-blush-400', 'scale-110');
+          dot.classList.remove('bg-white', 'border-blush-300');
+        } else {
+          dot.classList.remove('bg-blush-400', 'border-blush-400', 'scale-110');
+          dot.classList.add('bg-white', 'border-blush-300');
+        }
+      });
+      const input = document.getElementById('pin-input');
+      if (input && input.value !== currentPin) input.value = currentPin;
+    };
+
+    const showPinScreen = () => {
+      const screen = document.getElementById('pin-lock-screen');
+      if (!screen) return;
+      screen.classList.remove('hidden', 'opacity-0', 'pointer-events-none');
+      currentPin = '';
+      document.getElementById('pin-error').textContent = '';
+      updatePinDots();
+    };
+
+    const hidePinScreen = () => {
+      const screen = document.getElementById('pin-lock-screen');
+      if (!screen) return;
+      screen.classList.add('opacity-0', 'pointer-events-none');
+      setTimeout(() => screen.classList.add('hidden'), 300);
+    };
+
+    const verifyPin = () => {
+      if (currentPin.length < REQUIRED_PIN.length) return;
+      if (currentPin === REQUIRED_PIN) {
+        sessionStorage.setItem(PIN_STORAGE_KEY, 'true');
+        document.getElementById('pin-error').textContent = '';
+        hidePinScreen();
+        showToast('Mở khóa thành công! Chúc 2 bạn đi chơi vui vẻ 🌸');
+      } else {
+        const card = document.getElementById('pin-card');
+        document.getElementById('pin-error').textContent = 'Mã PIN chưa đúng, thử lại nha! 🥺';
+        if (card) {
+          card.classList.remove('animate-shake');
+          void card.offsetWidth;
+          card.classList.add('animate-shake');
+        }
+        setTimeout(() => {
+          currentPin = '';
+          updatePinDots();
+        }, 420);
+      }
+    };
+
+    window.appendPin = (digit) => {
+      if (currentPin.length >= REQUIRED_PIN.length) return;
+      document.getElementById('pin-error').textContent = '';
+      currentPin += digit;
+      updatePinDots();
+      if (currentPin.length === REQUIRED_PIN.length) verifyPin();
+    };
+
+    window.backspacePin = () => {
+      currentPin = currentPin.slice(0, -1);
+      document.getElementById('pin-error').textContent = '';
+      updatePinDots();
+    };
+
+    window.clearPin = () => {
+      currentPin = '';
+      document.getElementById('pin-error').textContent = '';
+      updatePinDots();
+    };
+
+    window.lockApp = () => {
+      sessionStorage.removeItem(PIN_STORAGE_KEY);
+      showPinScreen();
+      showToast('Đã khóa ứng dụng lại 🔒');
+    };
+
+    const pinInputEl = document.getElementById('pin-input');
+    if (pinInputEl) {
+      pinInputEl.addEventListener('input', (e) => {
+        currentPin = e.target.value.replace(/\D/g, '').slice(0, REQUIRED_PIN.length);
+        e.target.value = currentPin;
+        document.getElementById('pin-error').textContent = '';
+        updatePinDots();
+        if (currentPin.length === REQUIRED_PIN.length) verifyPin();
+      });
+    }
+
+    if (sessionStorage.getItem(PIN_STORAGE_KEY) === 'true') {
+      hidePinScreen();
+    } else {
+      showPinScreen();
+    }
+
+    initApp();
+  </script>
+</body>
+</html>
