@@ -942,24 +942,6 @@
       return { totalEst, totalAct, fundPaid, p1Paid, p2Paid, p1Share, p2Share, p1Net: p1Paid - p1Share, p2Net: p2Paid - p2Share };
     };
 
-    // Budget Calculation
-    const calculateBudget = () => {
-      let totalEst = 0, totalAct = 0;
-      let p1Paid = 0, p2Paid = 0, p1Share = 0, p2Share = 0;
-      const process = (item) => {
-        const est = Number(item.estimated) || 0;
-        const act = Number(item.actual) || 0;
-        totalEst += est; totalAct += act;
-        if (item.payer === 'p1') p1Paid += act; else if (item.payer === 'p2') p2Paid += act;
-        if (item.split === 'split') { p1Share += act / 2; p2Share += act / 2; }
-        else if (item.split === 'p1') p1Share += act;
-        else if (item.split === 'p2') p2Share += act;
-      };
-      state.itinerary.forEach(process);
-      state.tickets.forEach(process);
-      return { totalEst, totalAct, p1Paid, p2Paid, p1Share, p2Share, p1Net: p1Paid - p1Share, p2Net: p2Paid - p2Share };
-    };
-
     // Render All Views
     const renderAll = () => {
       const { trip, itinerary, tickets } = state;
@@ -1279,91 +1261,6 @@
       } catch (err) {
         console.error('Save ticket error:', err);
         showToast('Không thể lưu chặng đi: ' + (err.code || err.message), true);
-      }
-    });
-
-    window.applyRoomId = () => {
-      const val = document.getElementById('set-room-id').value.trim().replace(/[^a-zA-Z0-9-_]/g, '');
-      if (!val) return showToast('Mã phòng không hợp lệ', true);
-      state.roomId = val;
-      if (useCloud) attachRoomListeners();
-      showToast(`Đã chuyển sang phòng: ${val}`);
-    };
-
-    document.getElementById('form-itinerary').addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const id = document.getElementById('itin-id').value;
-      const data = {
-        date: document.getElementById('itin-date').value,
-        time: document.getElementById('itin-time').value,
-        title: document.getElementById('itin-title').value.trim(),
-        location: document.getElementById('itin-location').value.trim(),
-        estimated: Number(document.getElementById('itin-est').value) || 0,
-        actual: Number(document.getElementById('itin-act').value) || 0,
-        payer: document.getElementById('itin-payer').value,
-        split: document.getElementById('itin-split').value,
-        notes: document.getElementById('itin-notes').value.trim()
-      };
-      state.openDays[data.date] = true;
-      try {
-        if (useCloud) {
-          if (id) await setDoc(roomDoc('tickets', id), data, { merge: true });
-          else await addDoc(roomCol('tickets'), data);
-        } else {
-          if (id) {
-            const idx = state.tickets.findIndex(t => t.id === id);
-            if (idx > -1) state.tickets[idx] = { id, ...data };
-          } else state.tickets.push({ id: 'tk-' + Date.now(), ...data });
-          renderAll();
-        }
-        closeModal('modal-ticket');
-        showToast(id ? 'Đã cập nhật chặng đi' : 'Đã thêm chặng đi mới');
-      } catch (err) {
-        console.error('Save ticket error:', err);
-        showToast('Không thể lưu: ' + (err.code || err.message), true);
-      }
-    });
-
-    window.deleteItinerary = async (id) => {
-      try {
-        if (useCloud) await deleteDoc(roomDoc('itinerary', id));
-        else { state.itinerary = state.itinerary.filter(i => i.id !== id); renderAll(); }
-        showToast('Đã xóa hoạt động');
-      } catch (err) { showToast('Lỗi khi xóa', true); }
-    };
-
-    document.getElementById('form-ticket').addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const id = document.getElementById('tkt-id').value;
-      const data = {
-        type: document.getElementById('tkt-type').value,
-        pnr: document.getElementById('tkt-pnr').value.trim().toUpperCase(),
-        name: document.getElementById('tkt-name').value.trim(),
-        from: document.getElementById('tkt-from').value.trim(),
-        to: document.getElementById('tkt-to').value.trim(),
-        dep: document.getElementById('tkt-dep').value,
-        arr: document.getElementById('tkt-arr').value,
-        terminal: document.getElementById('tkt-terminal').value.trim(),
-        estimated: Number(document.getElementById('tkt-est').value) || 0,
-        actual: Number(document.getElementById('tkt-act').value) || 0,
-        payer: document.getElementById('tkt-payer').value,
-        split: document.getElementById('tkt-split').value
-      };
-      try {
-        if (useCloud) {
-          if (id) await updateDoc(roomDoc('tickets', id), data);
-          else await addDoc(roomCol('tickets'), data);
-        } else {
-          if (id) {
-            const idx = state.tickets.findIndex(t => t.id === id);
-            if (idx > -1) state.tickets[idx] = { id, ...data };
-          } else state.tickets.push({ id: 'tk-' + Date.now(), ...data });
-          renderAll();
-        }
-        closeModal('modal-ticket');
-        showToast(id ? 'Đã cập nhật chặng đi' : 'Đã thêm chặng đi mới');
-      } catch (err) {
-        showToast('Không thể lưu chặng đi', true);
       }
     });
 
