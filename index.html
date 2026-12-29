@@ -1140,14 +1140,20 @@
       };
       try {
         if (useCloud) {
-          await setDoc(roomDoc('meta', 'main'), updated);
+          if (id) await setDoc(roomDoc('itinerary', id), data, { merge: true });
+          else await addDoc(roomCol('itinerary'), data);
         } else {
-          state.trip = updated;
+          if (id) {
+            const idx = state.itinerary.findIndex(i => i.id === id);
+            if (idx > -1) state.itinerary[idx] = { id, ...data };
+          } else state.itinerary.push({ id: 'it-' + Date.now(), ...data });
           renderAll();
         }
-        showToast('Đã lưu cài đặt!');
+        closeModal('modal-itinerary');
+        showToast(id ? 'Đã cập nhật hoạt động' : 'Đã thêm hoạt động mới');
       } catch (err) {
-        showToast('Lỗi khi lưu cài đặt', true);
+        console.error('Save itinerary error:', err);
+        showToast('Không thể lưu: ' + (err.code || err.message), true);
       }
     });
 
@@ -1176,19 +1182,20 @@
       state.openDays[data.date] = true;
       try {
         if (useCloud) {
-          if (id) await updateDoc(roomDoc('itinerary', id), data);
-          else await addDoc(roomCol('itinerary'), data);
+          if (id) await setDoc(roomDoc('tickets', id), data, { merge: true });
+          else await addDoc(roomCol('tickets'), data);
         } else {
           if (id) {
-            const idx = state.itinerary.findIndex(i => i.id === id);
-            if (idx > -1) state.itinerary[idx] = { id, ...data };
-          } else state.itinerary.push({ id: 'it-' + Date.now(), ...data });
+            const idx = state.tickets.findIndex(t => t.id === id);
+            if (idx > -1) state.tickets[idx] = { id, ...data };
+          } else state.tickets.push({ id: 'tk-' + Date.now(), ...data });
           renderAll();
         }
-        closeModal('modal-itinerary');
-        showToast(id ? 'Đã cập nhật hoạt động' : 'Đã thêm hoạt động mới');
+        closeModal('modal-ticket');
+        showToast(id ? 'Đã cập nhật chặng đi' : 'Đã thêm chặng đi mới');
       } catch (err) {
-        showToast('Không thể lưu hoạt động', true);
+        console.error('Save ticket error:', err);
+        showToast('Không thể lưu: ' + (err.code || err.message), true);
       }
     });
 
@@ -1299,17 +1306,18 @@
         try {
           const app = initializeApp(firebaseConfig);
           db = getFirestore(app);
-          auth = getAuth(app);
-          if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
-            const cred = await signInWithCustomToken(auth, __initial_auth_token);
-            currentUser = cred.user;
-          } else {
-            try {
+          // Thử xác thực nhưng bỏ qua nếu Authentication chưa được bật trên Firebase Console
+          try {
+            auth = getAuth(app);
+            if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+              const cred = await signInWithCustomToken(auth, __initial_auth_token);
+              currentUser = cred.user;
+            } else {
               const cred = await signInAnonymously(auth);
               currentUser = cred.user;
-            } catch (authErr) {
-              console.warn('Anonymous auth not enabled, continuing in test-mode Firestore:', authErr);
             }
+          } catch (authErr) {
+            console.warn('Auth skipped (continuing directly with Firestore test mode):', authErr);
           }
           useCloud = true;
           const badge = document.getElementById('sync-status-badge');
