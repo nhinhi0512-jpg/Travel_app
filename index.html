@@ -158,7 +158,7 @@
   <!-- Loading Overlay -->
   <div id="loading-overlay" class="fixed inset-0 bg-cream/90 backdrop-blur-sm z-50 flex flex-col items-center justify-center transition-opacity duration-300">
     <div class="w-14 h-14 border-4 border-blush-100 border-t-blush-400 rounded-full animate-spin mb-3"></div>
-    <p class="text-sm font-bold text-blush-500">Đang đồng bộ hành trình dễ thương...</p>
+    <p class="text-sm font-bold text-blush-500">Đang đồng bộ dữ liệu...</p>
   </div>
 
   <!-- Header -->
@@ -1152,6 +1152,22 @@
     // Firestore Helpers (scoped by roomId)
     const roomCol = (sub) => collection(db, 'artifacts', appId, 'public', 'data', `${state.roomId}_${sub}`);
     const roomDoc = (sub, id) => doc(db, 'artifacts', appId, 'public', 'data', `${state.roomId}_${sub}`, id);
+
+    // Fill Settings Form (fixes ReferenceError on startup & tab switch)
+    const fillSettingsForm = () => {
+      const trip = state.trip || sampleTrip;
+      const setVal = (id, val) => {
+        const el = document.getElementById(id);
+        if (el) el.value = val;
+      };
+      setVal('set-trip-name', trip.name || '');
+      setVal('set-start-date', trip.startDate || '');
+      setVal('set-end-date', trip.endDate || '');
+      setVal('set-p1-name', trip.p1Name || 'QNhi');
+      setVal('set-p2-name', trip.p2Name || 'QAnh');
+      setVal('set-rate', trip.rate || 3550);
+      setVal('set-room-id', state.roomId || 'shared_trip_51287');
+    };
 
     // Handlers
     document.getElementById('form-settings').addEventListener('submit', async (e) => {
