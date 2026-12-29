@@ -99,6 +99,13 @@
     .animate-shake {
       animation: pin-shake 0.4s ease-in-out;
     }
+    @keyframes eq-bar {
+      0%, 100% { height: 4px; }
+      50% { height: 14px; }
+    }
+    .eq-bar-1 { animation: eq-bar 0.7s ease-in-out infinite; }
+    .eq-bar-2 { animation: eq-bar 0.5s ease-in-out 0.15s infinite; }
+    .eq-bar-3 { animation: eq-bar 0.8s ease-in-out 0.3s infinite; }
   </style>
 </head>
 <body class="min-h-screen flex flex-col pb-24 md:pb-10">
@@ -206,6 +213,9 @@
         </button>
         <button data-tab="budget" class="nav-tab px-5 py-2 rounded-xl text-sm font-bold transition text-slate-600 hover:bg-white/60 flex items-center gap-2">
           <i class="fa-solid fa-piggy-bank"></i> Chi phí & Chia tiền
+        </button>
+        <button data-tab="music" class="nav-tab px-5 py-2 rounded-xl text-sm font-bold transition text-slate-600 hover:bg-white/60 flex items-center gap-2">
+          <i class="fa-solid fa-music"></i> Kho nhạc
         </button>
         <button data-tab="settings" onclick="switchTab('settings')" class="nav-tab px-5 py-2 rounded-xl text-sm font-bold transition text-slate-600 hover:bg-white/60 flex items-center gap-2">
           <i class="fa-solid fa-sliders"></i> Cài đặt
@@ -382,6 +392,73 @@
       </div>
     </section>
 
+    <!-- ==================== TAB: MUSIC LIBRARY (INSTAGRAM STORY) ==================== -->
+    <section id="tab-music" class="hidden space-y-5">
+      <!-- Cute Banner -->
+      <div class="bg-gradient-to-r from-lavender-100 via-cream to-blush-100 rounded-3xl p-5 sm:p-6 border-2 border-white shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/80 text-lavender-500 text-xs font-bold mb-2 shadow-sm">
+            <i class="fa-solid fa-compact-disc fa-spin" style="animation-duration: 6s;"></i> Dành cho Instagram Story
+          </span>
+          <h2 class="text-xl sm:text-2xl font-bold text-slate-800">Nhạc xinh cho Story chuyến đi</h2>
+          <p class="text-xs sm:text-sm text-slate-500 mt-0.5">Bấm <b>Nghe thử</b> để nghe trực tiếp, hoặc bấm <b>Copy tên</b> để dán thẳng vào ô tìm nhạc của IG Story nha!</p>
+        </div>
+        <div class="shrink-0 flex items-center gap-2">
+          <div class="px-3.5 py-2 rounded-2xl bg-white/90 border-2 border-lavender-100 text-lavender-500 text-xs font-bold shadow-sm">
+            <i class="fa-solid fa-headphones mr-1"></i> <span id="music-count-badge">60 bài</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Mini Audio Player (Sticky when playing) -->
+      <div id="mini-audio-player" class="hidden sticky top-[76px] md:top-[128px] z-20 pastel-card p-3.5 sm:p-4 bg-white/95 backdrop-blur-md border-2 border-lavender-200 shadow-lg">
+        <div class="flex items-center gap-3">
+          <button type="button" onclick="togglePlayPause()" id="player-play-btn" class="w-11 h-11 rounded-2xl bg-gradient-to-br from-blush-400 to-lavender-500 text-white flex items-center justify-center shadow-sm shrink-0 hover:opacity-95 active:scale-95 transition">
+            <i class="fa-solid fa-pause text-sm"></i>
+          </button>
+          <div class="min-w-0 flex-1">
+            <div class="flex items-center justify-between gap-2">
+              <p id="player-title" class="text-sm font-bold text-slate-800 truncate">Chưa chọn bài hát</p>
+              <span id="player-time" class="text-[11px] font-bold text-lavender-500 shrink-0">0:00 / 0:30</span>
+            </div>
+            <p id="player-artist" class="text-xs text-slate-500 font-semibold truncate">---</p>
+            <!-- Progress Bar -->
+            <div id="player-progress-wrap" onclick="seekAudio(event)" class="w-full h-2 bg-blush-50 rounded-full mt-1.5 overflow-hidden cursor-pointer border border-blush-100">
+              <div id="player-progress-bar" class="h-full bg-gradient-to-r from-blush-300 to-lavender-500 rounded-full transition-all duration-150" style="width: 0%"></div>
+            </div>
+          </div>
+          <button type="button" onclick="copyCurrentSong()" class="p-2.5 rounded-xl bg-mint-50 hover:bg-mint-100 text-mint-500 transition shrink-0" title="Copy tên bài đang phát">
+            <i class="fa-regular fa-copy"></i>
+          </button>
+          <button type="button" onclick="stopAudioPlayer()" class="p-2.5 rounded-xl bg-blush-50 hover:bg-blush-100 text-blush-400 transition shrink-0" title="Tắt trình phát">
+            <i class="fa-solid fa-xmark"></i>
+          </button>
+        </div>
+        <audio id="ig-audio-element" class="hidden"></audio>
+      </div>
+
+      <div class="pastel-card p-4 space-y-2">
+        <p class="text-sm font-bold text-slate-800">Hiệu ứng âm thanh (nghe được cả khi không có mạng)</p>
+        <div id="sfx-list" class="flex flex-wrap gap-2"></div>
+      </div>
+
+      <!-- Search & Vibe Filter -->
+      <div class="space-y-3">
+        <div class="relative">
+          <i class="fa-solid fa-magnifying-glass absolute left-4 top-1/2 -translate-y-1/2 text-blush-300 text-sm"></i>
+          <input type="text" id="music-search" oninput="renderMusicList()" placeholder="Tìm theo tên bài hát hoặc ca sĩ..." class="w-full pl-10 pr-4 py-3 rounded-2xl border-2 border-blush-100 bg-white focus:border-blush-300 outline-none text-sm font-semibold text-slate-700 shadow-sm" />
+        </div>
+        <div id="music-vibe-filters" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+
+      <!-- Song Grid -->
+      <div id="music-list" class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+        <!-- Populated by JS -->
+      </div>
+    </section>
+
     <!-- ==================== TAB 4: SETTINGS ==================== -->
     <section id="tab-settings" class="hidden space-y-5">
       <div>
@@ -453,21 +530,25 @@
   </main>
 
   <!-- Mobile Bottom Navigation -->
-  <nav class="md:hidden fixed bottom-0 left-0 right-0 bg-white/95 backdrop-blur-md border-t-2 border-blush-100 z-30 flex items-center justify-around px-2 py-2 shadow-[0_-6px_20px_rgba(251,113,133,0.1)]">
-    <button data-tab="itinerary" class="mobile-nav-tab flex flex-col items-center gap-0.5 px-3 py-1 rounded-xl text-blush-500 font-bold text-[11px]">
-      <i class="fa-solid fa-map-pin text-lg"></i>
+  <nav class="md:hidden fixed bottom-0 left-0 right-0 bg-white/95 backdrop-blur-md border-t-2 border-blush-100 z-30 flex items-center justify-around px-1 py-2 shadow-[0_-6px_20px_rgba(251,113,133,0.1)]">
+    <button data-tab="itinerary" class="mobile-nav-tab flex flex-col items-center gap-0.5 px-2.5 py-1 rounded-xl text-blush-500 font-bold text-[10px]">
+      <i class="fa-solid fa-map-pin text-base"></i>
       <span>Lịch trình</span>
     </button>
-    <button data-tab="tickets" class="mobile-nav-tab flex flex-col items-center gap-0.5 px-3 py-1 rounded-xl text-slate-400 font-bold text-[11px]">
-      <i class="fa-solid fa-plane-departure text-lg"></i>
+    <button data-tab="tickets" class="mobile-nav-tab flex flex-col items-center gap-0.5 px-2.5 py-1 rounded-xl text-slate-400 font-bold text-[10px]">
+      <i class="fa-solid fa-plane-departure text-base"></i>
       <span>Di chuyển</span>
     </button>
-    <button data-tab="budget" class="mobile-nav-tab flex flex-col items-center gap-0.5 px-3 py-1 rounded-xl text-slate-400 font-bold text-[11px]">
-      <i class="fa-solid fa-piggy-bank text-lg"></i>
+    <button data-tab="budget" class="mobile-nav-tab flex flex-col items-center gap-0.5 px-2.5 py-1 rounded-xl text-slate-400 font-bold text-[10px]">
+      <i class="fa-solid fa-piggy-bank text-base"></i>
       <span>Chi phí</span>
     </button>
-    <button data-tab="settings" class="mobile-nav-tab flex flex-col items-center gap-0.5 px-3 py-1 rounded-xl text-slate-400 font-bold text-[11px]">
-      <i class="fa-solid fa-sliders text-lg"></i>
+    <button data-tab="music" class="mobile-nav-tab flex flex-col items-center gap-0.5 px-2.5 py-1 rounded-xl text-slate-400 font-bold text-[10px]">
+      <i class="fa-solid fa-music text-base"></i>
+      <span>Kho nhạc</span>
+    </button>
+    <button data-tab="settings" class="mobile-nav-tab flex flex-col items-center gap-0.5 px-2.5 py-1 rounded-xl text-slate-400 font-bold text-[10px]">
+      <i class="fa-solid fa-sliders text-base"></i>
       <span>Cài đặt</span>
     </button>
   </nav>
@@ -763,7 +844,7 @@
 
     // Tabs
     window.switchTab = (tabName) => {
-      ['itinerary', 'tickets', 'budget', 'settings'].forEach(t => {
+      ['itinerary', 'tickets', 'budget', 'music', 'settings'].forEach(t => {
         const sec = document.getElementById(`tab-${t}`);
         if (sec) sec.classList.toggle('hidden', t !== tabName);
       });
@@ -786,6 +867,7 @@
         }
       });
       if (tabName === 'settings') fillSettingsForm();
+      if (tabName === 'music') { renderMusicFilters(); renderMusicList(); }
       window.scrollTo({ top: 0, behavior: 'smooth' });
     };
 
@@ -1482,6 +1564,363 @@
       showPinScreen();
     }
 
+    // ==================== MUSIC LIBRARY (40 SONGS FOR IG STORY) ====================
+    const MUSIC_VIBES = ['Tất cả', 'Bay & xuất phát', 'City walk', 'Dễ thương', 'Chill & cà phê', 'Đêm lung linh', 'Không lời'];
+
+    const musicLibrary = [
+      { title: 'Sunroof', artist: 'Nicky Youre', vibe: 'Bay & xuất phát', segment: 'lúc ở sân bay, cửa sổ máy bay' },
+      { title: 'Shut Up and Dance', artist: 'WALK THE MOON', vibe: 'Bay & xuất phát', segment: 'lúc ở sân bay, cửa sổ máy bay' },
+      { title: 'Đi Để Trở Về', artist: 'SOOBIN', vibe: 'Bay & xuất phát', segment: 'lúc ở sân bay, cửa sổ máy bay' },
+      { title: 'Đi Đu Đưa Đi', artist: 'Bích Phương', vibe: 'Bay & xuất phát', segment: 'lúc ở sân bay, cửa sổ máy bay' },
+      { title: 'Dynamite', artist: 'BTS', vibe: 'Bay & xuất phát', segment: 'lúc ở sân bay, cửa sổ máy bay' },
+      { title: 'On Top Of The World', artist: 'Imagine Dragons', vibe: 'Bay & xuất phát', segment: 'lúc ở sân bay, cửa sổ máy bay' },
+      { title: 'Best Day Of My Life', artist: 'American Authors', vibe: 'Bay & xuất phát', segment: 'lúc ở sân bay, cửa sổ máy bay' },
+      { title: 'Adventure Of A Lifetime', artist: 'Coldplay', vibe: 'Bay & xuất phát', segment: 'lúc ở sân bay, cửa sổ máy bay' },
+      { title: 'Walking On Sunshine', artist: 'Katrina & The Waves', vibe: 'Bay & xuất phát', segment: 'lúc ở sân bay, cửa sổ máy bay' },
+      { title: 'Good Time', artist: 'Owl City & Carly Rae Jepsen', vibe: 'Bay & xuất phát', segment: 'lúc ở sân bay, cửa sổ máy bay' },
+      { title: 'APT.', artist: 'ROSÉ & Bruno Mars', vibe: 'City walk', segment: 'đi dạo phố, OOTD' },
+      { title: 'Magnetic', artist: 'ILLIT', vibe: 'City walk', segment: 'đi dạo phố, OOTD' },
+      { title: 'Supernatural', artist: 'NewJeans', vibe: 'City walk', segment: 'đi dạo phố, OOTD' },
+      { title: 'Seven', artist: 'Jung Kook', vibe: 'City walk', segment: 'đi dạo phố, OOTD' },
+      { title: 'Espresso', artist: 'Sabrina Carpenter', vibe: 'City walk', segment: 'đi dạo phố, OOTD' },
+      { title: 'Paris in the Rain', artist: 'Lauv', vibe: 'City walk', segment: 'đi dạo phố, OOTD' },
+      { title: 'Levitating', artist: 'Dua Lipa', vibe: 'City walk', segment: 'đi dạo phố, OOTD' },
+      { title: 'How Sweet', artist: 'NewJeans', vibe: 'City walk', segment: 'đi dạo phố, OOTD' },
+      { title: 'Water', artist: 'Tyla', vibe: 'City walk', segment: 'đi dạo phố, OOTD' },
+      { title: 'Feather', artist: 'Sabrina Carpenter', vibe: 'City walk', segment: 'đi dạo phố, OOTD' },
+      { title: 'Cupid', artist: 'FIFTY FIFTY', vibe: 'Dễ thương', segment: 'ảnh đôi, đồ ăn, gấu bông' },
+      { title: 'Super Shy', artist: 'NewJeans', vibe: 'Dễ thương', segment: 'ảnh đôi, đồ ăn, gấu bông' },
+      { title: 'Bubble Gum', artist: 'NewJeans', vibe: 'Dễ thương', segment: 'ảnh đôi, đồ ăn, gấu bông' },
+      { title: 'See Tình', artist: 'Hoàng Thùy Linh', vibe: 'Dễ thương', segment: 'ảnh đôi, đồ ăn, gấu bông' },
+      { title: '2002', artist: 'Anne-Marie', vibe: 'Dễ thương', segment: 'ảnh đôi, đồ ăn, gấu bông' },
+      { title: 'Waiting For You', artist: 'MONO', vibe: 'Dễ thương', segment: 'ảnh đôi, đồ ăn, gấu bông' },
+      { title: 'LOVE DIVE', artist: 'IVE', vibe: 'Dễ thương', segment: 'ảnh đôi, đồ ăn, gấu bông' },
+      { title: 'What is Love?', artist: 'TWICE', vibe: 'Dễ thương', segment: 'ảnh đôi, đồ ăn, gấu bông' },
+      { title: 'Sugar', artist: 'Maroon 5', vibe: 'Dễ thương', segment: 'ảnh đôi, đồ ăn, gấu bông' },
+      { title: 'I\'m Yours', artist: 'Jason Mraz', vibe: 'Dễ thương', segment: 'ảnh đôi, đồ ăn, gấu bông' },
+      { title: 'golden hour', artist: 'JVKE', vibe: 'Chill & cà phê', segment: 'cà phê, ven hồ, đi thuyền' },
+      { title: 'Until I Found You', artist: 'Stephen Sanchez', vibe: 'Chill & cà phê', segment: 'cà phê, ven hồ, đi thuyền' },
+      { title: 'BIRDS OF A FEATHER', artist: 'Billie Eilish', vibe: 'Chill & cà phê', segment: 'cà phê, ven hồ, đi thuyền' },
+      { title: 'Best Part', artist: 'Daniel Caesar', vibe: 'Chill & cà phê', segment: 'cà phê, ven hồ, đi thuyền' },
+      { title: 'Nàng Thơ', artist: 'Hoàng Dũng', vibe: 'Chill & cà phê', segment: 'cà phê, ven hồ, đi thuyền' },
+      { title: 'Perfect', artist: 'Ed Sheeran', vibe: 'Chill & cà phê', segment: 'cà phê, ven hồ, đi thuyền' },
+      { title: 'Sunday Morning', artist: 'Maroon 5', vibe: 'Chill & cà phê', segment: 'cà phê, ven hồ, đi thuyền' },
+      { title: 'Yellow', artist: 'Coldplay', vibe: 'Chill & cà phê', segment: 'cà phê, ven hồ, đi thuyền' },
+      { title: 'Có Chàng Trai Viết Lên Cây', artist: 'Phan Mạnh Quỳnh', vibe: 'Chill & cà phê', segment: 'cà phê, ven hồ, đi thuyền' },
+      { title: 'Those Eyes', artist: 'New West', vibe: 'Chill & cà phê', segment: 'cà phê, ven hồ, đi thuyền' },
+      { title: 'Die With A Smile', artist: 'Lady Gaga & Bruno Mars', vibe: 'Đêm lung linh', segment: 'phố đêm, đèn lồng' },
+      { title: 'NIGHT DANCER', artist: 'imase', vibe: 'Đêm lung linh', segment: 'phố đêm, đèn lồng' },
+      { title: 'Blinding Lights', artist: 'The Weeknd', vibe: 'Đêm lung linh', segment: 'phố đêm, đèn lồng' },
+      { title: 'City Of Stars', artist: 'Ryan Gosling', vibe: 'Đêm lung linh', segment: 'phố đêm, đèn lồng' },
+      { title: 'Starboy', artist: 'The Weeknd', vibe: 'Đêm lung linh', segment: 'phố đêm, đèn lồng' },
+      { title: 'Ditto', artist: 'NewJeans', vibe: 'Đêm lung linh', segment: 'phố đêm, đèn lồng' },
+      { title: 'Seoul City', artist: 'JENNIE', vibe: 'Đêm lung linh', segment: 'phố đêm, đèn lồng' },
+      { title: 'Sweater Weather', artist: 'The Neighbourhood', vibe: 'Đêm lung linh', segment: 'phố đêm, đèn lồng' },
+      { title: 'Lover', artist: 'Taylor Swift', vibe: 'Đêm lung linh', segment: 'phố đêm, đèn lồng' },
+      { title: 'Snooze', artist: 'SZA', vibe: 'Đêm lung linh', segment: 'phố đêm, đèn lồng' },
+      { title: 'Snowfall', artist: 'Øneheart', vibe: 'Không lời', segment: 'video phong cảnh' },
+      { title: 'Aruarian Dance', artist: 'Nujabes', vibe: 'Không lời', segment: 'video phong cảnh' },
+      { title: 'Flower Dance', artist: 'DJ Okawari', vibe: 'Không lời', segment: 'video phong cảnh' },
+      { title: 'River Flows in You', artist: 'Yiruma', vibe: 'Không lời', segment: 'video phong cảnh' },
+      { title: 'Summer', artist: 'Joe Hisaishi', vibe: 'Không lời', segment: 'video phong cảnh' },
+      { title: 'Kiss The Rain', artist: 'Yiruma', vibe: 'Không lời', segment: 'video phong cảnh' },
+      { title: 'Merry Go Round Of Life', artist: 'Joe Hisaishi', vibe: 'Không lời', segment: 'video phong cảnh' },
+      { title: 'Comptine d\'un autre été', artist: 'Yann Tiersen', vibe: 'Không lời', segment: 'video phong cảnh' },
+      { title: 'Luv Letter', artist: 'DJ Okawari', vibe: 'Không lời', segment: 'video phong cảnh' },
+      { title: 'Sunset Lover', artist: 'Petit Biscuit', vibe: 'Không lời', segment: 'video phong cảnh' }
+    ];
+
+    let currentVibe = 'Tất cả';
+    let currentPlayingIdx = -1;
+    let isLoadingAudio = false;
+    const previewCache = {};
+
+    const getVibeBadgeClass = (vibe) => {
+      switch (vibe) {
+        case 'City walk': return 'bg-sky-50 text-sky-600 border-sky-100';
+        case 'Dễ thương': return 'bg-amber-50 text-amber-600 border-amber-100';
+        case 'Không lời': return 'bg-mint-50 text-mint-600 border-mint-100';
+        case 'Chill & cà phê': return 'bg-blush-50 text-blush-500 border-blush-100';
+        case 'Đêm lung linh': return 'bg-lavender-50 text-lavender-500 border-lavender-100';
+        case 'Bay & xuất phát': return 'bg-rose-50 text-rose-500 border-rose-100';
+        default: return 'bg-slate-50 text-slate-600 border-slate-100';
+      }
+    };
+
+    const renderMusicFilters = () => {
+      const container = document.getElementById('music-vibe-filters');
+      if (!container) return;
+      container.innerHTML = MUSIC_VIBES.map(vibe => {
+        const count = vibe === 'Tất cả' ? musicLibrary.length : musicLibrary.filter(s => s.vibe === vibe).length;
+        const active = vibe === currentVibe;
+        return `
+          <button type="button" onclick="selectMusicVibe('${vibe}')" class="px-3.5 py-2 rounded-full text-xs font-bold whitespace-nowrap transition border-2 ${active ? 'bg-blush-400 border-blush-400 text-white shadow-sm' : 'bg-white border-blush-100 text-slate-600 hover:bg-blush-50'}">
+            ${vibe} <span class="${active ? 'text-white/90' : 'text-slate-400'}">(${count})</span>
+          </button>
+        `;
+      }).join('');
+    };
+
+    window.selectMusicVibe = (vibe) => {
+      currentVibe = vibe;
+      renderMusicFilters();
+      renderMusicList();
+    };
+
+    const copyTextFallback = (text) => {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.left = '-9999px';
+      document.body.appendChild(ta);
+      ta.focus();
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast(`Đã copy: "${text}"`);
+      } catch (err) {
+        showToast('Không thể copy tự động, hãy bôi đen copy nha!', true);
+      }
+      document.body.removeChild(ta);
+    };
+
+    window.copySongName = (idx) => {
+      const song = musicLibrary[idx];
+      if (!song) return;
+      copyTextFallback(`${song.title} - ${song.artist}`);
+    };
+
+    window.copyCurrentSong = () => {
+      if (currentPlayingIdx >= 0) window.copySongName(currentPlayingIdx);
+    };
+
+    window.openSongNetease = (idx) => {
+      const song = musicLibrary[idx];
+      if (!song) return;
+      const url = `https://music.163.com/#/search/m/?s=${encodeURIComponent(song.title + ' ' + song.artist)}`;
+      window.open(url, '_blank', 'noopener,noreferrer');
+    };
+
+    const audioEl = document.getElementById('ig-audio-element');
+    const formatSec = (s) => {
+      const m = Math.floor((s || 0) / 60);
+      const sec = Math.floor((s || 0) % 60);
+      return `${m}:${sec < 10 ? '0' : ''}${sec}`;
+    };
+
+    const updatePlayerUI = () => {
+      const player = document.getElementById('mini-audio-player');
+      const playBtn = document.getElementById('player-play-btn');
+      if (currentPlayingIdx < 0) {
+        player.classList.add('hidden');
+        return;
+      }
+      const song = musicLibrary[currentPlayingIdx];
+      player.classList.remove('hidden');
+      document.getElementById('player-title').textContent = song.title;
+      document.getElementById('player-artist').textContent = `${song.artist} • Hợp: ${song.segment}`;
+      if (isLoadingAudio) {
+        playBtn.innerHTML = `<i class="fa-solid fa-spinner fa-spin text-sm"></i>`;
+      } else if (audioEl && !audioEl.paused) {
+        playBtn.innerHTML = `<i class="fa-solid fa-pause text-sm"></i>`;
+      } else {
+        playBtn.innerHTML = `<i class="fa-solid fa-play text-sm ml-0.5"></i>`;
+      }
+    };
+
+    if (audioEl) {
+      audioEl.addEventListener('timeupdate', () => {
+        const dur = audioEl.duration || 30;
+        const cur = audioEl.currentTime || 0;
+        document.getElementById('player-time').textContent = `${formatSec(cur)} / ${formatSec(dur)}`;
+        document.getElementById('player-progress-bar').style.width = `${Math.min(100, (cur / dur) * 100)}%`;
+      });
+      audioEl.addEventListener('play', () => { updatePlayerUI(); renderMusicList(); });
+      audioEl.addEventListener('pause', () => { updatePlayerUI(); renderMusicList(); });
+      audioEl.addEventListener('ended', () => { updatePlayerUI(); renderMusicList(); });
+    }
+
+    window.togglePlayPause = () => {
+      if (!audioEl || currentPlayingIdx < 0) return;
+      if (audioEl.paused) audioEl.play().catch(() => {});
+      else audioEl.pause();
+    };
+
+    window.seekAudio = (e) => {
+      if (!audioEl || !audioEl.duration) return;
+      const rect = e.currentTarget.getBoundingClientRect();
+      const ratio = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+      audioEl.currentTime = ratio * audioEl.duration;
+    };
+
+    window.stopAudioPlayer = () => {
+      if (audioEl) {
+        audioEl.pause();
+        audioEl.currentTime = 0;
+      }
+      currentPlayingIdx = -1;
+      isLoadingAudio = false;
+      updatePlayerUI();
+      renderMusicList();
+    };
+
+    const itunesSearch = (term) => new Promise((resolve, reject) => {
+      const cb = 'it' + Date.now() + Math.floor(Math.random() * 1000);
+      const sc = document.createElement('script');
+      const done = () => { clearTimeout(timer); sc.remove(); window[cb] = () => {}; };
+      const timer = setTimeout(() => { done(); reject(new Error('timeout')); }, 10000);
+      window[cb] = (d) => { done(); resolve(d.results || []); };
+      sc.onerror = () => { done(); reject(new Error('network')); };
+      sc.src = `https://itunes.apple.com/search?term=${encodeURIComponent(term)}&media=music&limit=8&callback=${cb}`;
+      document.head.appendChild(sc);
+    });
+
+    // Hiệu ứng tự tạo bằng Web Audio: chạy offline
+    // mỗi nốt: [tần số, bắt đầu, độ dài, dạng sóng]
+    const SFX = {
+      '✨ Lấp lánh': [1319,1568,2093,2637,3136].map((f,i) => [f, i*.08, .35, 'sine']),
+      '🫧 Pop': [[400,0,.08,'sine'],[800,.05,.1,'sine']],
+      '✈️ Ting tong sân bay': [[784,0,.6,'sine'],[622,.5,.9,'sine']],
+      '📸 Tách ảnh': [[2500,0,.03,'square'],[1200,.09,.05,'square']],
+      '💗 Tim đập': [[90,0,.15,'sine'],[90,.22,.18,'sine'],[90,.8,.15,'sine'],[90,1.02,.18,'sine']],
+      '🎉 Ta-da': [[523,0,.15,'triangle'],[659,.12,.15,'triangle'],[784,.24,.15,'triangle'],[1047,.36,.7,'triangle']],
+      '🎠 Giai điệu kẹo ngọt': [659,784,988,784,880,1047,988,784,659,784,880,587,659].map((f,i) => [f, i*.22, .3, 'triangle'])
+    };
+    const scheduleSfx = (ctx, notes) => notes.forEach(([f, t, d, type]) => {
+      const o = ctx.createOscillator(), g = ctx.createGain(), at = ctx.currentTime + t;
+      o.type = type; o.frequency.value = f;
+      g.gain.setValueAtTime(type === 'square' ? .15 : .4, at);
+      g.gain.exponentialRampToValueAtTime(.001, at + d);
+      o.connect(g).connect(ctx.destination); o.start(at); o.stop(at + d);
+    });
+    let sfxCtx;
+    window.playSfx = (name) => {
+      sfxCtx = sfxCtx || new (window.AudioContext || window.webkitAudioContext)();
+      sfxCtx.resume(); scheduleSfx(sfxCtx, SFX[name]);
+    };
+    window.saveSfx = async (name) => {
+      const rate = 44100, len = Math.max(...SFX[name].map(n => n[1] + n[2])) + .1;
+      const off = new OfflineAudioContext(1, Math.ceil(rate * len), rate);
+      scheduleSfx(off, SFX[name]);
+      const pcm = (await off.startRendering()).getChannelData(0);
+      const v = new DataView(new ArrayBuffer(44 + pcm.length * 2));
+      const str = (p, t) => [...t].forEach((c, i) => v.setUint8(p + i, c.charCodeAt(0)));
+      str(0,'RIFF'); v.setUint32(4, 36 + pcm.length*2, true); str(8,'WAVEfmt '); v.setUint32(16,16,true);
+      v.setUint16(20,1,true); v.setUint16(22,1,true); v.setUint32(24,rate,true); v.setUint32(28,rate*2,true);
+      v.setUint16(32,2,true); v.setUint16(34,16,true); str(36,'data'); v.setUint32(40,pcm.length*2,true);
+      pcm.forEach((x, i) => v.setInt16(44 + i*2, Math.max(-1, Math.min(1, x)) * 32767, true));
+      const link = document.createElement('a');
+      link.href = URL.createObjectURL(new Blob([v], { type: 'audio/wav' }));
+      link.download = name.replace(/^\S+ /, '') + '.wav'; link.click();
+    };
+    document.getElementById('sfx-list').innerHTML = Object.keys(SFX).map(k => `<span class="inline-flex rounded-full border-2 border-lavender-100 bg-white overflow-hidden text-xs font-bold"><button type="button" onclick="playSfx('${k}')" class="px-3 py-2 hover:bg-lavender-50">${k}</button><button type="button" onclick="saveSfx('${k}')" class="px-2.5 py-2 text-lavender-500 border-l border-lavender-100" title="Tải file .wav"><i class="fa-solid fa-download"></i></button></span>`).join('');
+
+    window.playSong = async (idx) => {
+      const song = musicLibrary[idx];
+      if (!song || !audioEl) return;
+
+      // Nếu bấm lại đúng bài đang phát thì Play/Pause
+      if (currentPlayingIdx === idx && !isLoadingAudio && audioEl.src) {
+        window.togglePlayPause();
+        return;
+      }
+
+      currentPlayingIdx = idx;
+      isLoadingAudio = true;
+      updatePlayerUI();
+      renderMusicList();
+
+      try {
+        let previewUrl = previewCache[idx];
+        if (!previewUrl) {
+          const list = await itunesSearch(`${song.title} ${song.artist}`);
+          const key = song.artist.split(/ &| /)[0].toLowerCase();
+          const hit = list.find(r => r.previewUrl && r.artistName.toLowerCase().includes(key)) || list.find(r => r.previewUrl);
+          if (hit) previewUrl = previewCache[idx] = hit.previewUrl;
+        }
+        if (previewUrl) {
+          audioEl.src = previewUrl;
+          await audioEl.play();
+        } else {
+          showToast('Chưa có bản nghe thử trên iTunes, bấm nút Bản đủ nhé!', true);
+        }
+      } catch (err) {
+        console.warn('Audio preview error:', err);
+        showToast('Không tải được bản nghe thử, thử bấm Bản đủ nha!', true);
+      } finally {
+        isLoadingAudio = false;
+        updatePlayerUI();
+        renderMusicList();
+      }
+    };
+
+    window.renderMusicList = () => {
+      const container = document.getElementById('music-list');
+      if (!container) return;
+      const q = (document.getElementById('music-search')?.value || '').trim().toLowerCase();
+
+      const filtered = musicLibrary
+        .map((song, originalIndex) => ({ ...song, originalIndex }))
+        .filter(s => {
+          const matchVibe = currentVibe === 'Tất cả' || s.vibe === currentVibe;
+          const matchQ = !q || s.title.toLowerCase().includes(q) || s.artist.toLowerCase().includes(q) || s.vibe.toLowerCase().includes(q);
+          return matchVibe && matchQ;
+        });
+
+      const badge = document.getElementById('music-count-badge');
+      if (badge) badge.textContent = `${filtered.length} bài`;
+
+      if (filtered.length === 0) {
+        container.innerHTML = `<div class="col-span-2 pastel-card p-8 text-center text-slate-400 font-semibold">Không tìm thấy bài hát phù hợp.</div>`;
+        return;
+      }
+
+      container.innerHTML = filtered.map(song => {
+        const idx = song.originalIndex;
+        const isCurrent = currentPlayingIdx === idx;
+        const isPlaying = isCurrent && audioEl && !audioEl.paused && !isLoadingAudio;
+        const vibeCls = getVibeBadgeClass(song.vibe);
+
+        return `
+          <div class="pastel-card p-4 flex flex-col justify-between gap-3 transition ${isCurrent ? 'border-lavender-300 ring-2 ring-lavender-100 bg-lavender-50/20' : 'hover:border-blush-200'}">
+            <div class="flex items-start justify-between gap-3">
+              <div class="flex items-start gap-3 min-w-0">
+                <div class="w-10 h-10 rounded-2xl ${isCurrent ? 'bg-lavender-100 text-lavender-500' : 'bg-blush-50 text-blush-400'} flex items-center justify-center shrink-0 font-bold text-xs">
+                  ${isPlaying
+                    ? `<div class="flex items-end gap-[2px] h-4"><span class="w-[3px] bg-lavender-500 rounded-full eq-bar-1"></span><span class="w-[3px] bg-blush-400 rounded-full eq-bar-2"></span><span class="w-[3px] bg-lavender-500 rounded-full eq-bar-3"></span></div>`
+                    : (isCurrent && isLoadingAudio ? `<i class="fa-solid fa-spinner fa-spin"></i>` : `#${idx + 1}`)
+                  }
+                </div>
+                <div class="min-w-0">
+                  <h4 class="text-sm font-bold text-slate-800 truncate">${song.title}</h4>
+                  <p class="text-xs text-slate-500 font-semibold truncate">${song.artist}</p>
+                  <div class="flex flex-wrap items-center gap-1.5 mt-1.5">
+                    <span class="px-2 py-0.5 rounded-full text-[10px] font-bold border ${vibeCls}">${song.vibe}</span>
+                    <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-50 text-slate-500 border border-slate-100"><i class="fa-regular fa-clock mr-0.5"></i>${song.segment}</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="flex items-center gap-2 pt-2 border-t border-blush-50">
+              <button type="button" onclick="playSong(${idx})" class="flex-1 py-2 px-3 rounded-xl text-xs font-bold transition flex items-center justify-center gap-1.5 ${isPlaying ? 'bg-lavender-500 text-white' : 'bg-blush-400 hover:bg-blush-500 text-white'}">
+                <i class="fa-solid ${isPlaying ? 'fa-pause' : 'fa-play'} text-[10px]"></i>
+                ${isPlaying ? 'Tạm dừng' : 'Nghe thử'}
+              </button>
+              <button type="button" onclick="copySongName(${idx})" class="py-2 px-3 rounded-xl bg-mint-50 hover:bg-mint-100 border border-mint-200 text-mint-500 text-xs font-bold transition flex items-center gap-1" title="Copy tên bài hát để dán vào Instagram Story">
+                <i class="fa-regular fa-copy"></i> Copy
+              </button>
+              <button type="button" onclick="openSongNetease(${idx})" class="py-2 px-3 rounded-xl bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-500 text-xs font-bold transition flex items-center gap-1" title="Tìm bản đầy đủ trên NetEase (mở được ở Trung Quốc)">
+                Bản đủ
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    };
+
+    renderMusicFilters();
+    renderMusicList();
     initApp();
   </script>
 </body>
