@@ -1533,6 +1533,15 @@
     sampleItinerary.forEach(i => Object.assign(i, PLAN_UPD[i.id]));
     Object.entries(PLAN_NEW).forEach(([id, v]) => sampleItinerary.push({ id, ...v }));
 
+    // lịch Thượng Hải ngày 16 và 17
+    const SH_UPD = {"d1-3": {"date": "2027-01-16", "time": "08:00", "title": "Di chuyển về khách sạn, gửi đồ", "location": "Quận Hoàng Phố, Thượng Hải"}, "x16-lunch": {"date": "2027-01-16", "time": "12:00", "title": "Ăn trưa gần khách sạn", "location": "Quận Hoàng Phố"}, "d3-1": {"date": "2027-01-16", "time": "15:30", "title": "Dạo đường Vũ Khang - An Phúc, shopping, ăn nhẹ", "location": "武康路 · 安福路", "notes": "Đi bộ ngắm phố, chụp tòa nhà Wukang màu nâu"}, "d2-3": {"date": "2027-01-16", "time": "18:30", "title": "Ăn tối & dạo phố đi bộ Nam Kinh", "location": "南京路步行街", "notes": "Về khách sạn tắm rửa rồi đi"}, "x17-lunch": {"date": "2027-01-17", "time": "12:00", "title": "Ăn trưa", "location": "Gần Bến Thượng Hải"}, "x17-rest": {"date": "2027-01-17", "time": "13:00", "title": "Nghỉ trưa, nghỉ chân", "location": "Khách sạn"}, "d2-1": {"date": "2027-01-17", "time": "14:00", "title": "Tham quan Dự Viên & phố cổ", "location": "豫园"}, "d2-2": {"date": "2027-01-17", "time": "15:15", "title": "Cà phê & check-in Tân Thiên Địa (Xintiandi)", "location": "新天地"}, "d3-2": {"date": "2027-01-17", "time": "19:00", "title": "Ăn tối quanh Lục Gia Chủy", "location": "陆家嘴", "notes": "Ăn xong đi tiếp ra công viên Hoàng Phố"}, "d1-4": {"date": "2027-01-17", "time": "20:00", "title": "Công viên Hoàng Phố & Bến Thượng Hải về đêm", "location": "黄浦公园 · 外滩", "notes": "Ngắm đèn, chụp tháp Minh Châu Phương Đông"}};
+    const SH_NEW = {"y16-arr": {"date": "2027-01-16", "time": "06:00", "title": "Nhập cảnh, lấy hành lý", "location": "Sân bay Phố Đông (PVG)", "notes": "", "estimated": 0, "actual": 0, "payer": "fund", "split": "split"}, "y16-free": {"date": "2027-01-16", "time": "10:00", "title": "Nghỉ ngơi, dạo quanh khách sạn", "location": "Quận Hoàng Phố", "notes": "", "estimated": 0, "actual": 0, "payer": "fund", "split": "split"}, "y17-bf": {"date": "2027-01-17", "time": "07:00", "title": "Ăn sáng gần khách sạn", "location": "Quận Hoàng Phố", "notes": "", "estimated": 0, "actual": 0, "payer": "fund", "split": "split"}, "y17-bund": {"date": "2027-01-17", "time": "09:00", "title": "Bến Thượng Hải buổi sáng", "location": "上海外滩", "notes": "", "estimated": 0, "actual": 0, "payer": "fund", "split": "split"}, "y17-north": {"date": "2027-01-17", "time": "10:30", "title": "Công viên ven sông Bắc Bund, cà phê view tháp", "location": "北外滩滨江绿地", "notes": "", "estimated": 0, "actual": 0, "payer": "fund", "split": "split"}, "y17-lujia": {"date": "2027-01-17", "time": "16:30", "title": "Check-in Lục Gia Chủy chiều tối", "location": "陆家嘴", "notes": "", "estimated": 0, "actual": 0, "payer": "fund", "split": "split"}};
+    sampleItinerary.forEach(i => Object.assign(i, SH_UPD[i.id]));
+    Object.entries(SH_NEW).forEach(([id, v]) => sampleItinerary.push({ id, ...v }));
+
+    const BUND_UPD = {"y17-lujia": {"time": "16:15", "title": "Check-in Lục Gia Chủy, 17:30 qua sông sang The Bund"}, "d1-4": {"time": "18:00", "title": "Ngắm The Bund lên đèn", "location": "外滩", "notes": "Đến trước 18:00 để chọn chỗ đẹp"}, "d3-2": {"time": "19:30", "title": "Ăn tối gần Bến Thượng Hải rồi về nghỉ", "location": "南京东路", "notes": ""}};
+    sampleItinerary.forEach(i => Object.assign(i, BUND_UPD[i.id]));
+
     const attachRoomListeners = async () => {
       if (unsubMeta) unsubMeta();
       if (unsubItin) unsubItin();
@@ -1586,6 +1595,29 @@
         }
         for (const [id, item] of Object.entries(PLAN_NEW)) await setDoc(roomDoc('itinerary', id), item);
         await setDoc(roomDoc('meta', 'main'), { planV3: true }, { merge: true });
+      }
+
+      const sh = await getDoc(roomDoc('meta', 'main'));
+      if (sh.exists() && !sh.data().planV4) {
+        for (const [id, patch] of Object.entries(SH_UPD)) {
+          const old = await getDoc(roomDoc('itinerary', id));
+          if (old.exists()) await setDoc(roomDoc('itinerary', id), patch, { merge: true });
+        }
+        for (const [id, item] of Object.entries(SH_NEW)) await setDoc(roomDoc('itinerary', id), item);
+        const all = await getDocs(roomCol('itinerary'));
+        for (const d of all.docs) {
+          if (d.data().date === '2027-01-16' && d.data().title === 'Ngủ trưa') await setDoc(roomDoc('itinerary', d.id), { time: '13:00' }, { merge: true });
+        }
+        await setDoc(roomDoc('meta', 'main'), { planV4: true }, { merge: true });
+      }
+
+      const bund = await getDoc(roomDoc('meta', 'main'));
+      if (bund.exists() && !bund.data().planV5) {
+        for (const [id, patch] of Object.entries(BUND_UPD)) {
+          const old = await getDoc(roomDoc('itinerary', id));
+          if (old.exists()) await setDoc(roomDoc('itinerary', id), patch, { merge: true });
+        }
+        await setDoc(roomDoc('meta', 'main'), { planV5: true }, { merge: true });
       }
 
       unsubMeta = onSnapshot(roomDoc('meta', 'main'), (snap) => {
