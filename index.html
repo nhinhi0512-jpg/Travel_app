@@ -1153,10 +1153,11 @@
                   <div class="min-w-0">
                     <h3 class="text-base font-bold text-slate-800 truncate">${formatDateVN(dateStr)}</h3>
                     <p class="text-xs text-slate-500 font-semibold">${dayItems.length} hoạt động • Chi: <span class="text-mint-500 font-bold">${formatMoney(dayAct)}</span></p>
+                    <p class="text-xs font-bold text-slate-500">Dự tính: ${formatMoney(dayEst)}</p>
                   </div>
                 </div>
                 <div class="flex items-center gap-3 shrink-0">
-                  <span class="hidden sm:inline-block text-xs font-bold text-slate-400">Dự tính: ${formatMoney(dayEst)}</span>
+                  
                   <div class="w-8 h-8 rounded-full bg-blush-50 text-blush-400 flex items-center justify-center">
                     <i class="fa-solid fa-chevron-down accordion-arrow text-xs"></i>
                   </div>
