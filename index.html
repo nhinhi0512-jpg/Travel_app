@@ -1180,6 +1180,7 @@
           `;
         }).join('');
       }
+      decorateDays(accContainer, dates);
 
       // Tickets List
       const tktContainer = document.getElementById('tickets-list');
@@ -1328,6 +1329,7 @@
         p2Name: document.getElementById('set-p2-name').value.trim() || 'QAnh',
         rate: Number(document.getElementById('set-rate').value) || 3550
       };
+      if (updated.startDate !== state.trip.startDate || updated.endDate !== state.trip.endDate) updated.days = [];
       if (updated.endDate < updated.startDate) return showToast('Ngày kết thúc phải sau ngày bắt đầu', true);
       try {
         await shiftItinerary(dayGap(state.trip.startDate, updated.startDate));
@@ -1474,10 +1476,62 @@
     };
     const tripDates = () => {
       const all = new Set(state.itinerary.map(i => i.date));
-      const { startDate, endDate } = state.trip;
-      const n = dayGap(startDate, endDate);
-      if (startDate && n >= 0 && n < 31) for (let k = 0; k <= n; k++) all.add(addDays(startDate, k));
+      const { startDate, endDate, days } = state.trip;
+      if (days && days.length) days.forEach(d => all.add(d));
+      else if (startDate) {
+        const n = dayGap(startDate, endDate);
+        if (n >= 0 && n < 31) for (let k = 0; k <= n; k++) all.add(addDays(startDate, k));
+      }
       return [...all].sort();
+    };
+    const saveDays = async (days) => {
+      days = [...new Set(days)].sort();
+      const patch = days.length ? { days, startDate: days[0], endDate: days[days.length - 1] } : { days };
+      state.trip = { ...state.trip, ...patch };
+      if (useCloud) await setDoc(roomDoc('meta', 'main'), patch, { merge: true });
+    };
+    const runDayEdit = async (job) => {
+      try { await job(); renderAll(); fillSettingsForm(); showToast('Đã cập nhật ngày'); }
+      catch (err) { console.error(err); renderAll(); showToast('Không lưu được, kiểm tra mạng nhé', true); }
+    };
+    window.changeDay = (oldDate, newDate) => {
+      if (!newDate || newDate === oldDate) return;
+      const days = tripDates();
+      if (days.includes(newDate)) { renderAll(); return showToast('Ngày này đã có trong lịch', true); }
+      runDayEdit(async () => {
+        const moved = state.itinerary.filter(i => i.date === oldDate);
+        moved.forEach(i => { i.date = newDate; });
+        state.openDays[newDate] = state.openDays[oldDate];
+        await saveDays(days.map(d => d === oldDate ? newDate : d));
+        if (useCloud) await Promise.all(moved.map(i => setDoc(roomDoc('itinerary', i.id), { date: newDate }, { merge: true })));
+      });
+    };
+    window.removeDay = (date) => {
+      const gone = state.itinerary.filter(i => i.date === date);
+      if (!confirm(`Xoá cả ngày này và ${gone.length} hoạt động bên trong?`)) return;
+      runDayEdit(async () => {
+        const days = tripDates().filter(d => d !== date);
+        state.itinerary = state.itinerary.filter(i => i.date !== date);
+        await saveDays(days);
+        if (useCloud) await Promise.all(gone.map(i => deleteDoc(roomDoc('itinerary', i.id))));
+      });
+    };
+    window.addDay = () => {
+      const days = tripDates();
+      const next = days.length ? addDays(days[days.length - 1], 1) : (state.trip.startDate || '2027-01-15');
+      runDayEdit(() => saveDays([...days, next]));
+    };
+    const decorateDays = (box, dates) => {
+      dates.forEach(d => {
+        const head = box.querySelector(`#acc-${CSS.escape(d)} > button`);
+        if (head) head.insertAdjacentHTML('afterend', `<div class="flex flex-wrap items-center gap-2 px-4 py-2 text-xs font-bold text-slate-600">
+          <label class="flex items-center gap-1">✏️ Đổi ngày <input type="date" value="${d}" onchange="changeDay('${d}', this.value)" class="px-2 py-1 rounded-lg border-2 border-blush-100 bg-white"></label>
+          <button type="button" onclick="removeDay('${d}')" class="ml-auto px-3 py-1.5 rounded-full bg-white border-2 border-rose-200 text-rose-500">🗑 Xoá ngày</button></div>`);
+      });
+      let add = document.getElementById('add-day-btn');
+      if (!add) {
+        box.insertAdjacentHTML('afterend', '<button type="button" id="add-day-btn" onclick="addDay()" class="w-full mt-4 p-4 rounded-2xl border-2 border-dashed border-blush-300 text-blush-500 font-bold text-sm">+ Thêm ngày</button>');
+      }
     };
 
     const attachRoomListeners = async () => {
@@ -1510,6 +1564,10 @@
         }
         await setDoc(roomDoc('meta', 'main'), { flightsV1: true }, { merge: true });
       }
+
+      const rows = await getDocs(roomCol('itinerary'));
+      await Promise.all(rows.docs.filter(d => String(d.data().date).startsWith('2026-10-'))
+        .map(d => setDoc(roomDoc('itinerary', d.id), { date: addDays(d.data().date, dayGap('2026-10-15', '2027-01-15')) }, { merge: true })));
 
       unsubMeta = onSnapshot(roomDoc('meta', 'main'), (snap) => {
         if (snap.exists()) { state.trip = snap.data(); renderAll(); fillSettingsForm(); }
