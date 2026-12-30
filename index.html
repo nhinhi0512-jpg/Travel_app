@@ -1526,6 +1526,15 @@
     const rideTotal = (d) => state.itinerary
       .filter(i => i.date === d && Object.values(RIDES).some(r => i.title.startsWith(r)))
       .reduce((sum, i) => sum + (Number(i.actual) || Number(i.estimated) || 0), 0);
+    const rideSummary = (d) => {
+      const esc = t => t.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+      const rows = state.itinerary
+        .filter(i => i.date === d && Object.values(RIDES).some(r => i.title.startsWith(r)))
+        .sort((a, b) => a.time.localeCompare(b.time))
+        .map(i => `<li class="flex items-center gap-2 py-2 border-t border-lavender-100"><span class="text-lavender-500">${esc(i.time)}</span><span class="flex-1">${esc(i.title)}</span><span class="text-right">${formatMoney(Number(i.actual) || Number(i.estimated) || 0)}${!Number(i.actual) && Number(i.estimated) ? '<br><small class="text-slate-400">dự tính</small>' : ''}</span></li>`).join('');
+      return `<details class="w-full"><summary class="cursor-pointer text-right py-1">Đi lại: ${formatMoney(rideTotal(d))}</summary>
+        <ul class="bg-white rounded-xl px-2">${rows || '<li class="py-2 text-slate-400">Chưa có lượt đi nào</li>'}</ul></details>`;
+    };
     const decorateDays = (box, dates) => {
       dates.forEach(d => {
         const head = box.querySelector(`#acc-${CSS.escape(d)} > button`);
@@ -1533,7 +1542,7 @@
           <label class="flex items-center gap-1">✏️ Đổi ngày <input type="date" value="${d}" onchange="changeDay('${d}', this.value)" class="px-2 py-1 rounded-lg border-2 border-blush-100 bg-white"></label>
           <button type="button" onclick="removeDay('${d}')" class="ml-auto px-3 py-1.5 rounded-full bg-white border-2 border-rose-200 text-rose-500">🗑 Xoá ngày</button>
           <div class="w-full flex flex-wrap items-center gap-2 pt-1">${Object.entries(RIDES).map(([k, label]) => `<button type="button" onclick="addRide('${k}', '${d}')" class="px-3 py-2 rounded-full bg-lavender-50 border-2 border-lavender-200 text-lavender-500">+ ${label}</button>`).join('')}
-            <span class="ml-auto">Đi lại: ${formatMoney(rideTotal(d))}</span></div></div>`);
+            ${rideSummary(d)}</div></div>`);
       });
       let add = document.getElementById('add-day-btn');
       if (!add) {
