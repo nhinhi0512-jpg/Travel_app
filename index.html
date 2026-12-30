@@ -373,22 +373,7 @@
           <h3 class="text-base font-bold text-slate-800">Bảng kê toàn bộ khoản chi</h3>
           <span class="text-xs font-bold text-slate-400" id="ledger-count">0 khoản</span>
         </div>
-        <div class="overflow-x-auto">
-          <table class="w-full text-sm text-left">
-            <thead class="bg-blush-50/70 text-slate-500 text-xs uppercase font-bold">
-              <tr>
-                <th class="px-4 py-3">Khoản chi</th>
-                <th class="px-4 py-3">Người trả</th>
-                <th class="px-4 py-3">Chia tiền</th>
-                <th class="px-4 py-3 text-right">Dự tính</th>
-                <th class="px-4 py-3 text-right">Thực tế</th>
-              </tr>
-            </thead>
-            <tbody id="budget-ledger-body" class="divide-y divide-blush-50">
-              <!-- Populated by JS -->
-            </tbody>
-          </table>
-        </div>
+        <div id="budget-ledger-body" class="p-3 space-y-3"></div>
       </div>
     </section>
 
@@ -989,6 +974,7 @@
     };
 
     window.openItineraryModal = (id = null, defaultDate = null) => {
+      if (id && id.startsWith('T:')) return openTicketModal(id.slice(2));
       updatePayerOptions();
       document.getElementById('form-itinerary').reset();
       if (id) {
@@ -1087,6 +1073,49 @@
       return { totalEst, totalAct, fundPaid, p1Paid, p2Paid, p1Share, p2Share, p1Net: p1Paid - p1Share, p2Net: p2Paid - p2Share };
     };
 
+    const CATS = {
+      stay: ['🏨 Lưu trú', '#7c3aed', '#ede9fe'], see: ['🏯 Tham quan', '#0f766e', '#ccfbf1'], food: ['🥟 Ăn uống', '#c2410c', '#ffedd5'],
+      move: ['🚕 Đi lại', '#1d4ed8', '#dbeafe'], shop: ['🛍️ Mua sắm', '#be185d', '#fce7f3'], other: ['✨ Khác', '#475569', '#f1f5f9']
+    };
+    const guessCat = (r) => {
+      const t = r.title.toLowerCase().trim();
+      if (r.col === 'tickets' || /^(🚇|🚌|🚕)/.test(t)) return 'move';
+      if (/^(ăn|cà phê|uống)/.test(t)) return 'food';
+      if (/khách sạn|homestay|nhận phòng|lưu trú/.test(t)) return 'stay';
+      if (/^(bay|ra sân bay|di chuyển)|metro|taxi/.test(t)) return 'move';
+      if (/mua|shopping|quà/.test(t)) return 'shop';
+      if (/tham quan|dạo|ngắm|check-in|chùa|vườn|thuyền|công viên|bến/.test(t)) return 'see';
+      return 'other';
+    };
+    const closedCats = new Set();
+    window.toggleCat = (k, open) => open ? closedCats.delete(k) : closedCats.add(k);
+    window.setCat = async (col, id, cat) => {
+      const item = state[col].find(x => x.id === id);
+      if (!item) return;
+      item.cat = cat;
+      renderAll();
+      try { if (useCloud) await setDoc(roomDoc(col, id), { cat }, { merge: true }); }
+      catch (err) { console.error(err); showToast('Chưa lưu được nhóm, kiểm tra mạng nhé', true); }
+    };
+    const renderLedger = (rows) => {
+      const sum = (l, k) => l.reduce((n, r) => n + (Number(r[k]) || 0), 0);
+      const total = sum(rows, 'est') || 1;
+      const groups = Object.keys(CATS).map(k => [k, rows.filter(r => (CATS[r.cat] ? r.cat : guessCat(r)) === k).sort((a, b) => (a.date || '').localeCompare(b.date || ''))]).filter(([, l]) => l.length);
+      const bar = groups.map(([k, l]) => `<span style="width:${sum(l, 'est') / total * 100}%;background:${CATS[k][1]}"></span>`).join('');
+      const tiles = groups.map(([k, l]) => `<div class="rounded-2xl p-3" style="background:${CATS[k][2]};color:${CATS[k][1]}"><p class="text-xs font-bold">${CATS[k][0]} · ${Math.round(sum(l, 'est') / total * 100)}%</p><p class="text-base font-extrabold">${formatMoney(sum(l, 'est'))}</p><p class="text-[11px] font-bold">Đã chi: ${formatMoney(sum(l, 'act'))}</p></div>`).join('');
+      const lists = groups.map(([k, l]) => `<details ${closedCats.has(k) ? '' : 'open'} ontoggle="toggleCat('${k}', this.open)" class="rounded-2xl overflow-hidden border-2" style="border-color:${CATS[k][2]}">
+        <summary class="cursor-pointer p-3 font-bold text-sm" style="background:${CATS[k][2]};color:${CATS[k][1]}">${CATS[k][0]} (${l.length}) · ${formatMoney(sum(l, 'est'))}</summary>
+        ${l.map(r => `<div class="p-3 border-t border-blush-50 flex flex-wrap items-center gap-2" style="border-left:5px solid ${CATS[k][1]}">
+          <div class="flex-1 min-w-[180px]"><p class="text-sm font-bold text-slate-700">${r.title}</p>
+            <p class="text-[11px] text-slate-500 font-semibold">${r.date ? formatDateVN(r.date) + ' · ' : ''}Trả: ${getPayerLabel(r.payer)} · ${getSplitLabel(r.split)}</p></div>
+          <select onchange="setCat('${r.col}', '${r.id}', this.value)" aria-label="Nhóm chi phí" class="text-xs font-bold rounded-lg border-2 border-blush-100 bg-white text-slate-600 px-1 py-1">${Object.entries(CATS).map(([v, c]) => `<option value="${v}" ${v === k ? 'selected' : ''}>${c[0]}</option>`).join('')}</select>
+          <div class="text-right ml-auto"><p class="text-sm font-extrabold text-slate-800">${formatMoney(r.act)}</p><p class="text-[11px] text-slate-400 font-semibold">Dự: ${formatMoney(r.est)}</p></div></div>`).join('')}
+      </details>`).join('');
+      document.getElementById('budget-ledger-body').innerHTML = rows.length
+        ? `<div class="flex h-4 rounded-full overflow-hidden">${bar}</div><div class="grid grid-cols-2 sm:grid-cols-3 gap-2">${tiles}</div>${lists}`
+        : '<p class="py-6 text-center text-slate-400">Chưa có khoản chi nào.</p>';
+    };
+
     // Render All Views
     const renderAll = () => {
       const { trip, itinerary, tickets } = state;
@@ -1108,7 +1137,7 @@
         accContainer.innerHTML = `<div class="pastel-card p-8 text-center text-slate-400 font-semibold">Chưa có hoạt động nào. Nhấn "Thêm hoạt động" nha!</div>`;
       } else {
         accContainer.innerHTML = dates.map((dateStr, idx) => {
-          const dayItems = itinerary.filter(i => i.date === dateStr).sort((a, b) => a.time.localeCompare(b.time));
+          const dayItems = [...itinerary, ...ticketRows()].filter(i => i.date === dateStr).sort((a, b) => a.time.localeCompare(b.time));
           const dayEst = dayItems.reduce((s, x) => s + (Number(x.estimated) || 0), 0);
           const dayAct = dayItems.reduce((s, x) => s + (Number(x.actual) || 0), 0);
           const isOpen = !!state.openDays[dateStr];
@@ -1278,26 +1307,11 @@
       p2NetEl.className = b.p2Net >= 0 ? 'font-bold text-mint-500' : 'font-bold text-rose-400';
 
       const rows = [
-        ...itinerary.filter(i => i.estimated > 0 || i.actual > 0).map(i => ({ title: i.title, payer: i.payer, split: i.split, est: i.estimated, act: i.actual })),
-        ...tickets.filter(t => t.estimated > 0 || t.actual > 0).map(t => ({ title: t.name, payer: t.payer, split: t.split, est: t.estimated, act: t.actual }))
+        ...itinerary.filter(i => i.estimated > 0 || i.actual > 0).map(i => ({ id: i.id, col: 'itinerary', cat: i.cat, title: i.title, date: i.date, payer: i.payer, split: i.split, est: i.estimated, act: i.actual })),
+        ...tickets.filter(t => t.estimated > 0 || t.actual > 0).map(t => ({ id: t.id, col: 'tickets', cat: t.cat, title: t.name, date: (t.dep || t.day || '').slice(0, 10), payer: t.payer, split: t.split, est: t.estimated, act: t.actual }))
       ];
       document.getElementById('ledger-count').textContent = `${rows.length} khoản`;
-      document.getElementById('budget-ledger-body').innerHTML = rows.length === 0
-        ? `<tr><td colspan="5" class="px-4 py-6 text-center text-slate-400">Chưa có khoản chi nào.</td></tr>`
-        : rows.map(r => {
-            const payerName = getPayerLabel(r.payer);
-            const splitLabel = getSplitLabel(r.split);
-            const payerBadgeCls = r.payer === 'fund' ? 'bg-lavender-50 text-lavender-500' : (r.payer === 'p1' ? 'bg-blush-50 text-blush-500' : 'bg-mint-50 text-mint-500');
-            return `
-              <tr class="hover:bg-blush-50/40">
-                <td class="px-4 py-3 font-bold text-slate-700">${r.title}</td>
-                <td class="px-4 py-3"><span class="px-2 py-0.5 rounded-full text-[11px] font-bold ${payerBadgeCls}">${payerName}</span></td>
-                <td class="px-4 py-3 text-xs text-slate-500 font-semibold">${splitLabel}</td>
-                <td class="px-4 py-3 text-right text-slate-400 font-semibold">${formatMoney(r.est)}</td>
-                <td class="px-4 py-3 text-right font-bold text-slate-800">${formatMoney(r.act)}</td>
-              </tr>
-            `;
-          }).join('');
+      renderLedger(rows);
     };
 
     // Firestore Helpers (scoped by roomId)
@@ -1391,6 +1405,7 @@
     });
 
     window.deleteItinerary = async (id) => {
+      if (id.startsWith('T:')) return deleteTicket(id.slice(2));
       try {
         if (useCloud) await deleteDoc(roomDoc('itinerary', id));
         else { state.itinerary = state.itinerary.filter(i => i.id !== id); renderAll(); }
@@ -1478,7 +1493,7 @@
       if (useCloud) await Promise.all(state.itinerary.map(({ id, date }) => setDoc(roomDoc('itinerary', id), { date }, { merge: true })));
     };
     const tripDates = () => {
-      const all = new Set(state.itinerary.map(i => i.date));
+      const all = new Set([...state.itinerary, ...ticketRows()].map(i => i.date));
       const { startDate, endDate, days } = state.trip;
       if (days && days.length) days.forEach(d => all.add(d));
       else if (startDate) {
@@ -1575,6 +1590,44 @@
     const BUND_UPD = {"y17-lujia": {"time": "16:15", "title": "Check-in Lục Gia Chủy, 17:30 qua sông sang The Bund"}, "d1-4": {"time": "18:00", "title": "Ngắm The Bund lên đèn", "location": "外滩", "notes": "Đến trước 18:00 để chọn chỗ đẹp"}, "d3-2": {"time": "19:30", "title": "Ăn tối gần Bến Thượng Hải rồi về nghỉ", "location": "南京东路", "notes": ""}};
     sampleItinerary.forEach(i => Object.assign(i, BUND_UPD[i.id]));
 
+    // Vé ở tab Di chuyển là dữ liệu gốc: lịch trình chỉ hiển thị lại
+    const ticketRows = () => state.tickets.flatMap(t => {
+      const date = (t.dep || t.day || '').slice(0, 10);
+      if (!date) return [];
+      const base = { id: 'T:' + t.id, location: t.name, notes: t.terminal, payer: t.payer, split: t.split };
+      const rows = [{ ...base, date, time: (t.dep || '').slice(11, 16) || '--:--', title: `✈️ ${t.from} → ${t.to}`, estimated: t.estimated, actual: t.actual }];
+      if (t.via && t.viaDep) rows.push({ ...base, date: t.viaDep.slice(0, 10), time: t.viaDep.slice(11, 16), title: `🔁 Bay tiếp ${t.via} → ${t.to}`, estimated: 0, actual: 0 });
+      return rows;
+    });
+    const FLIGHTS = [
+      { o: /\bDAD\b|Đà Nẵng/i, d: /\bHAN\b|Hà Nội/i, set: { from: 'Đà Nẵng (DAD)', to: 'Hà Nội (HAN)', dep: '2027-01-15T20:35' } },
+      { o: /\bHAN\b|Hà Nội/i, d: /\bPVG\b|Thượng Hải/i, set: { from: 'Hà Nội (HAN)', to: 'Thượng Hải (PVG)', dep: '2027-01-16T02:00', arr: '2027-01-16T06:00' } },
+      { o: /\bHGH\b|Hàng Châu/i, d: /\bHAN\b|Hà Nội|\bSZX\b|Thâm Quyến/i, set: { from: 'Hàng Châu (HGH)', to: 'Hà Nội (HAN)', dep: '2027-01-20T21:25', via: 'Thâm Quyến (SZX)', viaArr: '2027-01-20T23:45', viaDep: '2027-01-21T09:40' } },
+      { o: /\bHAN\b|Hà Nội/i, d: /\bDAD\b|Đà Nẵng/i, set: { from: 'Hà Nội (HAN)', to: 'Đà Nẵng (DAD)', dep: '', day: '2027-01-21', terminal: 'Chưa có giờ bay, bấm bút chì để điền' } }
+    ];
+    const syncFlights = async () => {
+      const read = async col => (await getDocs(roomCol(col))).docs.map(d => ({ id: d.id, ...d.data() }));
+      const items = await read('itinerary'), tickets = await read('tickets');
+      const money = x => (Number(x.estimated) || 0) + (Number(x.actual) || 0);
+      for (const [n, f] of FLIGHTS.entries()) {
+        const same = items.filter(i => { const [a, b] = String(i.title).split('→'); return /^Bay (?!tiếp)/i.test(i.title) && b && f.o.test(a) && f.d.test(b); });
+        const src = same.find(money);
+        const old = tickets.find(t => f.o.test(t.from) && f.d.test(t.to));
+        const patch = old ? {} : { type: 'flight', pnr: '', name: 'Chuyến bay', arr: '', terminal: '', estimated: 0, actual: 0, payer: 'fund', split: 'split', ...f.set };
+        if (old) for (const [k, v] of Object.entries(f.set)) {
+          if (k !== 'terminal' && (!old[k] || (k === 'dep' && !String(old.dep).startsWith('2027')) || (k === 'to' && /SZX|Thâm Quyến/i.test(old.to)))) patch[k] = v;
+        }
+        if (src) for (const k of ['estimated', 'actual']) {
+          const have = Number(old && old[k]) || 0, want = Number(src[k]) || 0;
+          if (want && (!have || Math.abs(have - want) < 1000)) patch[k] = want;
+        }
+        await setDoc(roomDoc('tickets', old ? old.id : 'flight-' + (n + 1)), patch, { merge: true });
+        for (const i of same) await deleteDoc(roomDoc('itinerary', i.id));
+      }
+      // chặng nối Thâm Quyến đã nằm trong vé quá cảnh
+      for (const i of items) if (i.id === 'd7-1' && /^Bay Thâm Quyến/.test(i.title) && !money(i)) await deleteDoc(roomDoc('itinerary', i.id));
+    };
+
     const attachRoomListeners = async () => {
       if (unsubMeta) unsubMeta();
       if (unsubItin) unsubItin();
@@ -1651,6 +1704,12 @@
           if (old.exists()) await setDoc(roomDoc('itinerary', id), patch, { merge: true });
         }
         await setDoc(roomDoc('meta', 'main'), { planV5: true }, { merge: true });
+      }
+
+      const v6 = await getDoc(roomDoc('meta', 'main'));
+      if (v6.exists() && !v6.data().planV6) {
+        await syncFlights();
+        await setDoc(roomDoc('meta', 'main'), { planV6: true }, { merge: true });
       }
 
       unsubMeta = onSnapshot(roomDoc('meta', 'main'), (snap) => {
