@@ -838,10 +838,10 @@
     // Mặc định người trả tiền là Quỹ chung ('fund'), trả cho 2 người ('split')
     const sampleItinerary = [
       // Ngày 15: DAD -> HAN -> PVG
-      { id: "d1-1", date: "2027-01-15", time: "06:30", title: "Bay Đà Nẵng (DAD) → Hà Nội (HAN)", location: "Sân bay Nội Bài", estimated: 0, actual: 0, payer: "fund", split: "split", notes: "Làm thủ tục nối chuyến sang nhà ga T2" },
-      { id: "d1-2", date: "2027-01-15", time: "10:30", title: "Bay nối chuyến Hà Nội (HAN) → Thượng Hải (PVG)", location: "Sân bay Phố Đông", estimated: 0, actual: 0, payer: "fund", split: "split", notes: "Nhớ điền tờ khai nhập cảnh trên máy bay" },
-      { id: "d1-3", date: "2027-01-15", time: "17:00", title: "Về khách sạn check-in & nghỉ ngơi", location: "Quận Hoàng Phố, Thượng Hải", estimated: 3500000, actual: 3400000, payer: "fund", split: "split", notes: "Chọn khách sạn gần ga metro cho đỡ đi bộ" },
-      { id: "d1-4", date: "2027-01-15", time: "19:30", title: "Dạo nhẹ Bến Thượng Hải (The Bund) ngắm đèn", location: "Bến Thượng Hải", estimated: 1000000, actual: 950000, payer: "fund", split: "split", notes: "Ăn tối lẩu nhẹ nhàng & chụp ảnh tháp Minh Châu Phương Đông" },
+      { id: "d1-1", date: "2027-01-15", time: "20:35", title: "Bay Đà Nẵng (DAD) 20:35 → Hà Nội (HAN)", location: "Sân bay Nội Bài", estimated: 0, actual: 0, payer: "fund", split: "split", notes: "Làm thủ tục nối chuyến sang nhà ga T2" },
+      { id: "d1-2", date: "2027-01-16", time: "02:00", title: "Bay Hà Nội (HAN) 02:00 → Thượng Hải (PVG)", location: "Sân bay Phố Đông", estimated: 0, actual: 0, payer: "fund", split: "split", notes: "Nhớ điền tờ khai nhập cảnh trên máy bay" },
+      { id: "d1-3", date: "2027-01-16", time: "17:00", title: "Về khách sạn check-in & nghỉ ngơi", location: "Quận Hoàng Phố, Thượng Hải", estimated: 3500000, actual: 3400000, payer: "fund", split: "split", notes: "Chọn khách sạn gần ga metro cho đỡ đi bộ" },
+      { id: "d1-4", date: "2027-01-16", time: "19:30", title: "Dạo nhẹ Bến Thượng Hải (The Bund) ngắm đèn", location: "Bến Thượng Hải", estimated: 1000000, actual: 950000, payer: "fund", split: "split", notes: "Ăn tối lẩu nhẹ nhàng & chụp ảnh tháp Minh Châu Phương Đông" },
       // Ngày 16: Thượng Hải cổ kính & hiện đại
       { id: "d2-1", date: "2027-01-16", time: "09:30", title: "Tham quan Dự Viên (Yu Garden) & phố cổ", location: "Khu phố cổ Dự Viên", estimated: 400000, actual: 380000, payer: "fund", split: "split", notes: "Bằng phẳng, dễ đi, nhiều góc chụp ảnh xinh" },
       { id: "d2-2", date: "2027-01-16", time: "13:30", title: "Cà phê & check-in Tân Thiên Địa (Xintiandi)", location: "Tân Thiên Địa", estimated: 600000, actual: 550000, payer: "fund", split: "split", notes: "Phong cách châu Âu nhẹ nhàng, chill buổi chiều" },
@@ -1568,6 +1568,16 @@
       const rows = await getDocs(roomCol('itinerary'));
       await Promise.all(rows.docs.filter(d => String(d.data().date).startsWith('2026-10-'))
         .map(d => setDoc(roomDoc('itinerary', d.id), { date: addDays(d.data().date, dayGap('2026-10-15', '2027-01-15')) }, { merge: true })));
+
+      // giờ bay chiều đi (chỉ chạy một lần)
+      const flag = await getDoc(roomDoc('meta', 'main'));
+      if (flag.exists() && !flag.data().flightsV2) {
+        for (const [id, patch] of Object.entries({"d1-1": {"time": "20:35", "title": "Bay Đà Nẵng (DAD) 20:35 → Hà Nội (HAN)"}, "d1-2": {"date": "2027-01-16", "time": "02:00", "title": "Bay Hà Nội (HAN) 02:00 → Thượng Hải (PVG)"}, "d1-3": {"date": "2027-01-16"}, "d1-4": {"date": "2027-01-16"}})) {
+          const old = await getDoc(roomDoc('itinerary', id));
+          if (old.exists()) await setDoc(roomDoc('itinerary', id), patch, { merge: true });
+        }
+        await setDoc(roomDoc('meta', 'main'), { flightsV2: true }, { merge: true });
+      }
 
       unsubMeta = onSnapshot(roomDoc('meta', 'main'), (snap) => {
         if (snap.exists()) { state.trip = snap.data(); renderAll(); fillSettingsForm(); }
