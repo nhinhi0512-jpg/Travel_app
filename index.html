@@ -220,9 +220,6 @@
         <button data-tab="music" class="nav-tab px-5 py-2 rounded-xl text-sm font-bold transition text-slate-600 hover:bg-white/60 flex items-center gap-2">
           <i class="fa-solid fa-music"></i> Kho nhạc
         </button>
-        <button data-tab="settings" onclick="switchTab('settings')" class="nav-tab px-5 py-2 rounded-xl text-sm font-bold transition text-slate-600 hover:bg-white/60 flex items-center gap-2">
-          <i class="fa-solid fa-sliders"></i> Cài đặt
-        </button>
       </nav>
     </div>
   </header>
@@ -459,6 +456,7 @@
       </div>
     </section>
 
+
     <!-- ==================== TAB: MUSIC LIBRARY (INSTAGRAM STORY) ==================== -->
     <section id="tab-music" class="hidden space-y-5">
       <!-- Cute Banner -->
@@ -612,10 +610,6 @@
     <button data-tab="music" class="mobile-nav-tab flex flex-col items-center gap-0.5 px-2.5 py-1 rounded-xl text-slate-400 font-bold text-[10px]">
       <i class="fa-solid fa-music text-base"></i>
       <span>Kho nhạc</span>
-    </button>
-    <button data-tab="settings" class="mobile-nav-tab flex flex-col items-center gap-0.5 px-2.5 py-1 rounded-xl text-slate-400 font-bold text-[10px]">
-      <i class="fa-solid fa-sliders text-base"></i>
-      <span>Cài đặt</span>
     </button>
   </nav>
 
@@ -2192,5 +2186,32 @@
 @keyframes sway{50%{transform:translateX(6px)}}
 @media (prefers-reduced-motion:reduce){#tab-places *{animation:none!important;transition:none!important}}
 </style>
+  <script>
+  (() => {
+    // ảnh minh hoạ lấy từ Wikipedia (cần mạng)
+    const WIKI = {"Bến Thượng": "The Bund", "Đường Nam Kinh": "Nanjing Road", "Dự Viên": "Yu Garden", "Chợ Dự": "Yu Garden", "Phố Vũ": "Wukang Mansion", "Điền Tử": "Tianzifang", "Lục Gia": "Lujiazui", "Tây Sách": "Wuzhen", "Đông Sách": "Wuzhen", "Tây Hồ": "West Lake", "Tháp Lôi": "Leifeng Pagoda", "Phố cổ Hà": "Hefang Street", "Chùa Linh": "Lingyin Temple", "Làng trà": "Longjing tea", "Trà Long": "Longjing tea", "Nam Tường": "Xiaolongbao", "Giai Gia": "Xiaolongbao", "Tiểu Dương": "Shengjian mantou", "Lâu Ngoại": "West Lake Fish in Vinegar Gravy", "Cửa hàng Thực": "White Rabbit (candy)", "Pop Mart": "Pop Mart", "Quạt Vương": "Hand fan", "Vải hoa": "Wuzhen", "Rượu Tam": "Baijiu", "Trà hoa": "Chrysanthemum tea", "Tri Vị": "Wonton", "Món nên": "Wuzhen", "Đồ ăn vặt": "Wuzhen"};
+    const sec = document.getElementById('tab-places'), cache = {};
+    const photo = t => cache[t] || (cache[t] = fetch('https://en.wikipedia.org/api/rest_v1/page/summary/' + encodeURIComponent(t))
+      .then(r => r.ok ? r.json() : {}).then(j => j.thumbnail && j.thumbnail.source).catch(() => null));
+    const fill = () => sec.querySelectorAll('.pastel-card:not([data-pic])').forEach(c => {
+      c.dataset.pic = 1;
+      const name = c.querySelector('h4').textContent;
+      const key = Object.keys(WIKI).find(k => name.startsWith(k));
+      if (!key) return;
+      photo(WIKI[key]).then(src => {
+        if (!src) return;
+        const img = new Image();
+        img.className = 'place-photo'; img.alt = name; img.loading = 'lazy'; img.src = src;
+        img.onerror = () => img.remove();
+        c.prepend(img);
+      });
+    });
+    new MutationObserver(fill).observe(sec, { childList: true, subtree: true });
+    fill();
+  })();
+  </script>
+  <style>
+  #tab-places .place-photo{width:100%;height:170px;object-fit:cover;border-radius:14px;margin-bottom:10px}
+  </style>
 </body>
 </html>
