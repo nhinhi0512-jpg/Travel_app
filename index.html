@@ -785,7 +785,7 @@
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
     import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-    import { getFirestore, doc, setDoc, onSnapshot, collection, addDoc, updateDoc, deleteDoc, getDocs } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+    import { getFirestore, doc, setDoc, getDoc, onSnapshot, collection, addDoc, updateDoc, deleteDoc, getDocs } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
     const appId = typeof __app_id !== 'undefined' ? __app_id : 'pastel-travel-planner';
     const firebaseConfig = {
@@ -808,12 +808,12 @@
     let state = {
       roomId: "shared_trip_51287",
       currency: "VND", // 'VND' or 'RMB'
-      openDays: { "2026-10-15": true, "2026-10-16": true }, // Default open first 2 days
+      openDays: { "2027-01-15": true, "2027-01-16": true }, // Default open first 2 days
       allExpanded: false,
       trip: {
         name: "Thượng Hải - Ô Trấn - Hàng Châu",
-        startDate: "2026-10-15",
-        endDate: "2026-10-20",
+        startDate: "2027-01-15",
+        endDate: "2027-01-21",
         p1Name: "QNhi",
         p2Name: "QAnh",
         rate: 3550
@@ -825,8 +825,8 @@
     // Sample Data: Relaxed & Popular 2-person itinerary (DAD -> HAN -> PVG | HGH -> HAN -> DAD)
     const sampleTrip = {
       name: "Thượng Hải - Ô Trấn - Hàng Châu",
-      startDate: "2026-10-15",
-      endDate: "2026-10-20",
+      startDate: "2027-01-15",
+      endDate: "2027-01-21",
       p1Name: "QNhi",
       p2Name: "QAnh",
       rate: 3550
@@ -838,28 +838,30 @@
     // Mặc định người trả tiền là Quỹ chung ('fund'), trả cho 2 người ('split')
     const sampleItinerary = [
       // Ngày 15: DAD -> HAN -> PVG
-      { id: "d1-1", date: "2026-10-15", time: "06:30", title: "Bay Đà Nẵng (DAD) → Hà Nội (HAN)", location: "Sân bay Nội Bài", estimated: 0, actual: 0, payer: "fund", split: "split", notes: "Làm thủ tục nối chuyến sang nhà ga T2" },
-      { id: "d1-2", date: "2026-10-15", time: "10:30", title: "Bay nối chuyến Hà Nội (HAN) → Thượng Hải (PVG)", location: "Sân bay Phố Đông", estimated: 0, actual: 0, payer: "fund", split: "split", notes: "Nhớ điền tờ khai nhập cảnh trên máy bay" },
-      { id: "d1-3", date: "2026-10-15", time: "17:00", title: "Về khách sạn check-in & nghỉ ngơi", location: "Quận Hoàng Phố, Thượng Hải", estimated: 3500000, actual: 3400000, payer: "fund", split: "split", notes: "Chọn khách sạn gần ga metro cho đỡ đi bộ" },
-      { id: "d1-4", date: "2026-10-15", time: "19:30", title: "Dạo nhẹ Bến Thượng Hải (The Bund) ngắm đèn", location: "Bến Thượng Hải", estimated: 1000000, actual: 950000, payer: "fund", split: "split", notes: "Ăn tối lẩu nhẹ nhàng & chụp ảnh tháp Minh Châu Phương Đông" },
+      { id: "d1-1", date: "2027-01-15", time: "06:30", title: "Bay Đà Nẵng (DAD) → Hà Nội (HAN)", location: "Sân bay Nội Bài", estimated: 0, actual: 0, payer: "fund", split: "split", notes: "Làm thủ tục nối chuyến sang nhà ga T2" },
+      { id: "d1-2", date: "2027-01-15", time: "10:30", title: "Bay nối chuyến Hà Nội (HAN) → Thượng Hải (PVG)", location: "Sân bay Phố Đông", estimated: 0, actual: 0, payer: "fund", split: "split", notes: "Nhớ điền tờ khai nhập cảnh trên máy bay" },
+      { id: "d1-3", date: "2027-01-15", time: "17:00", title: "Về khách sạn check-in & nghỉ ngơi", location: "Quận Hoàng Phố, Thượng Hải", estimated: 3500000, actual: 3400000, payer: "fund", split: "split", notes: "Chọn khách sạn gần ga metro cho đỡ đi bộ" },
+      { id: "d1-4", date: "2027-01-15", time: "19:30", title: "Dạo nhẹ Bến Thượng Hải (The Bund) ngắm đèn", location: "Bến Thượng Hải", estimated: 1000000, actual: 950000, payer: "fund", split: "split", notes: "Ăn tối lẩu nhẹ nhàng & chụp ảnh tháp Minh Châu Phương Đông" },
       // Ngày 16: Thượng Hải cổ kính & hiện đại
-      { id: "d2-1", date: "2026-10-16", time: "09:30", title: "Tham quan Dự Viên (Yu Garden) & phố cổ", location: "Khu phố cổ Dự Viên", estimated: 400000, actual: 380000, payer: "fund", split: "split", notes: "Bằng phẳng, dễ đi, nhiều góc chụp ảnh xinh" },
-      { id: "d2-2", date: "2026-10-16", time: "13:30", title: "Cà phê & check-in Tân Thiên Địa (Xintiandi)", location: "Tân Thiên Địa", estimated: 600000, actual: 550000, payer: "fund", split: "split", notes: "Phong cách châu Âu nhẹ nhàng, chill buổi chiều" },
-      { id: "d2-3", date: "2026-10-16", time: "18:00", title: "Dạo phố đi bộ Nam Kinh & ăn tối", location: "Nanjing East Road", estimated: 1200000, actual: 1100000, payer: "fund", split: "split", notes: "Mua sắm nhẹ, ăn tiểu long bao" },
+      { id: "d2-1", date: "2027-01-16", time: "09:30", title: "Tham quan Dự Viên (Yu Garden) & phố cổ", location: "Khu phố cổ Dự Viên", estimated: 400000, actual: 380000, payer: "fund", split: "split", notes: "Bằng phẳng, dễ đi, nhiều góc chụp ảnh xinh" },
+      { id: "d2-2", date: "2027-01-16", time: "13:30", title: "Cà phê & check-in Tân Thiên Địa (Xintiandi)", location: "Tân Thiên Địa", estimated: 600000, actual: 550000, payer: "fund", split: "split", notes: "Phong cách châu Âu nhẹ nhàng, chill buổi chiều" },
+      { id: "d2-3", date: "2027-01-16", time: "18:00", title: "Dạo phố đi bộ Nam Kinh & ăn tối", location: "Nanjing East Road", estimated: 1200000, actual: 1100000, payer: "fund", split: "split", notes: "Mua sắm nhẹ, ăn tiểu long bao" },
       // Ngày 17: Disneyland hoặc phố cổ chill
-      { id: "d3-1", date: "2026-10-17", time: "09:00", title: "Vui chơi Disneyland Thượng Hải (hoặc dạo Vũ Khang Lộ)", location: "Shanghai Disneyland", estimated: 3800000, actual: 3800000, payer: "fund", split: "split", notes: "Nếu không đi Disneyland có thể đổi sang check-in đường Vũ Khang (Wukang Road) rất xinh" },
-      { id: "d3-2", date: "2026-10-17", time: "20:00", title: "Xem pháo hoa & về khách sạn nghỉ ngơi", location: "Lâu đài Enchanted Storybook", estimated: 500000, actual: 450000, payer: "fund", split: "split", notes: "Giữ sức cho ngày hôm sau đi Ô Trấn" },
+      { id: "d3-1", date: "2027-01-17", time: "09:00", title: "Vui chơi Disneyland Thượng Hải (hoặc dạo Vũ Khang Lộ)", location: "Shanghai Disneyland", estimated: 3800000, actual: 3800000, payer: "fund", split: "split", notes: "Nếu không đi Disneyland có thể đổi sang check-in đường Vũ Khang (Wukang Road) rất xinh" },
+      { id: "d3-2", date: "2027-01-17", time: "20:00", title: "Xem pháo hoa & về khách sạn nghỉ ngơi", location: "Lâu đài Enchanted Storybook", estimated: 500000, actual: 450000, payer: "fund", split: "split", notes: "Giữ sức cho ngày hôm sau đi Ô Trấn" },
       // Ngày 18: Ô Trấn (Tây Sách)
-      { id: "d4-1", date: "2026-10-18", time: "08:30", title: "Di chuyển đi cổ trấn Ô Trấn", location: "Ô Trấn, Chiết Giang", estimated: 600000, actual: 600000, payer: "fund", split: "split", notes: "Đi tàu cao tốc + taxi tới thẳng cổng Tây Sách" },
-      { id: "d4-2", date: "2026-10-18", time: "14:00", title: "Check-in Tây Sách & đi thuyền trên kênh", location: "Tây Sách, Ô Trấn", estimated: 1500000, actual: 1500000, payer: "fund", split: "split", notes: "Đường bằng phẳng, không leo núi" },
-      { id: "d4-3", date: "2026-10-18", time: "18:30", title: "Ngắm đèn lồng đêm Ô Trấn & ăn tối ven sông", location: "Tây Sách về đêm", estimated: 900000, actual: 850000, payer: "fund", split: "split", notes: "Khung cảnh lãng mạn nhất chuyến đi ✨" },
+      { id: "d4-1", date: "2027-01-18", time: "08:30", title: "Di chuyển đi cổ trấn Ô Trấn", location: "Ô Trấn, Chiết Giang", estimated: 600000, actual: 600000, payer: "fund", split: "split", notes: "Đi tàu cao tốc + taxi tới thẳng cổng Tây Sách" },
+      { id: "d4-2", date: "2027-01-18", time: "14:00", title: "Check-in Tây Sách & đi thuyền trên kênh", location: "Tây Sách, Ô Trấn", estimated: 1500000, actual: 1500000, payer: "fund", split: "split", notes: "Đường bằng phẳng, không leo núi" },
+      { id: "d4-3", date: "2027-01-18", time: "18:30", title: "Ngắm đèn lồng đêm Ô Trấn & ăn tối ven sông", location: "Tây Sách về đêm", estimated: 900000, actual: 850000, payer: "fund", split: "split", notes: "Khung cảnh lãng mạn nhất chuyến đi ✨" },
       // Ngày 19: Hàng Châu
-      { id: "d5-1", date: "2026-10-19", time: "09:30", title: "Di chuyển sang Hàng Châu & du thuyền Tây Hồ", location: "Tây Hồ (West Lake)", estimated: 700000, actual: 650000, payer: "fund", split: "split", notes: "Ngồi thuyền ngắm cảnh cực chill, không mệt" },
-      { id: "d5-2", date: "2026-10-19", time: "14:30", title: "Tham quan Chùa Linh Ẩn (nhẹ nhàng) hoặc uống trà Long Tỉnh", location: "Hàng Châu", estimated: 500000, actual: 450000, payer: "fund", split: "split", notes: "Có xe điện trong khu du lịch nên rất nhàn" },
-      { id: "d5-3", date: "2026-10-19", time: "18:00", title: "Dạo phố cổ Hà Phường & mua quà mang về", location: "Hefang Street", estimated: 1000000, actual: 900000, payer: "fund", split: "split", notes: "Mua trà Long Tỉnh, bánh đặc sản Hàng Châu" },
+      { id: "d5-1", date: "2027-01-19", time: "09:30", title: "Di chuyển sang Hàng Châu & du thuyền Tây Hồ", location: "Tây Hồ (West Lake)", estimated: 700000, actual: 650000, payer: "fund", split: "split", notes: "Ngồi thuyền ngắm cảnh cực chill, không mệt" },
+      { id: "d5-2", date: "2027-01-19", time: "14:30", title: "Tham quan Chùa Linh Ẩn (nhẹ nhàng) hoặc uống trà Long Tỉnh", location: "Hàng Châu", estimated: 500000, actual: 450000, payer: "fund", split: "split", notes: "Có xe điện trong khu du lịch nên rất nhàn" },
+      { id: "d5-3", date: "2027-01-19", time: "18:00", title: "Dạo phố cổ Hà Phường & mua quà mang về", location: "Hefang Street", estimated: 1000000, actual: 900000, payer: "fund", split: "split", notes: "Mua trà Long Tỉnh, bánh đặc sản Hàng Châu" },
       // Ngày 20: Hàng Châu -> Hà Nội -> Đà Nẵng
-      { id: "d6-1", date: "2026-10-20", time: "09:30", title: "Ra sân bay Tiêu Sơn Hàng Châu (HGH)", location: "Sân bay HGH", estimated: 300000, actual: 280000, payer: "fund", split: "split", notes: "Hoàn thuế (nếu có) trước khi bay" },
-      { id: "d6-2", date: "2026-10-20", time: "12:00", title: "Bay Hàng Châu (HGH) → Hà Nội (HAN) → Đà Nẵng (DAD)", location: "Về nhà bình an 💕", estimated: 0, actual: 0, payer: "fund", split: "split", notes: "Kết thúc chuyến đi vui vẻ!" }
+      { id: "d6-1", date: "2027-01-20", time: "18:30", title: "Ra sân bay Tiêu Sơn Hàng Châu (HGH)", location: "Sân bay HGH", estimated: 300000, actual: 280000, payer: "fund", split: "split", notes: "Hoàn thuế (nếu có) trước khi bay" },
+      { id: "d6-2", date: "2027-01-20", time: "21:25", title: "Bay Hàng Châu (HGH) 21:25 → Thâm Quyến (SZX) 23:45", location: "Sân bay HGH", estimated: 0, actual: 0, payer: "fund", split: "split", notes: "Giờ đến theo giờ Trung Quốc" },
+      { id: "d6-3", date: "2027-01-20", time: "23:45", title: "Đến Thâm Quyến, nghỉ đêm chờ chuyến sáng", location: "Sân bay SZX, Thâm Quyến", estimated: 0, actual: 0, payer: "fund", split: "split", notes: "Đặt khách sạn gần sân bay Bảo An" },
+      { id: "d7-1", date: "2027-01-21", time: "09:40", title: "Bay Thâm Quyến (SZX) 09:40 → Hà Nội (HAN)", location: "Sân bay Bảo An (SZX)", estimated: 0, actual: 0, payer: "fund", split: "split", notes: "Chuyến quốc tế: có mặt trước khoảng 3 tiếng" }
     ];
 
     // Currency Formatter (supports VND & RMB)
@@ -953,7 +955,7 @@
 
     window.toggleAllAccordions = () => {
       state.allExpanded = !state.allExpanded;
-      const dates = [...new Set(state.itinerary.map(i => i.date))];
+      const dates = tripDates();
       dates.forEach(d => {
         state.openDays[d] = state.allExpanded;
         const el = document.getElementById(`acc-${d}`);
@@ -1104,7 +1106,7 @@
 
       // Accordion Itinerary grouped by date
       const accContainer = document.getElementById('itinerary-accordion-list');
-      const dates = [...new Set(itinerary.map(i => i.date))].sort();
+      const dates = tripDates();
       if (dates.length === 0) {
         accContainer.innerHTML = `<div class="pastel-card p-8 text-center text-slate-400 font-semibold">Chưa có hoạt động nào. Nhấn "Thêm hoạt động" nha!</div>`;
       } else {
@@ -1326,7 +1328,9 @@
         p2Name: document.getElementById('set-p2-name').value.trim() || 'QAnh',
         rate: Number(document.getElementById('set-rate').value) || 3550
       };
+      if (updated.endDate < updated.startDate) return showToast('Ngày kết thúc phải sau ngày bắt đầu', true);
       try {
+        await shiftItinerary(dayGap(state.trip.startDate, updated.startDate));
         if (useCloud) {
           await setDoc(roomDoc('meta', 'main'), updated, { merge: true });
         } else {
@@ -1460,6 +1464,22 @@
       }
     };
 
+    const addDays = (date, n) => new Date(Date.parse(date) + n * 864e5).toISOString().slice(0, 10);
+    const dayGap = (a, b) => Math.round((Date.parse(b) - Date.parse(a)) / 864e5) || 0;
+    // Đổi ngày bắt đầu thì dời mọi hoạt động theo
+    const shiftItinerary = async (gap) => {
+      if (!gap) return;
+      state.itinerary = state.itinerary.map(i => ({ ...i, date: addDays(i.date, gap) }));
+      if (useCloud) await Promise.all(state.itinerary.map(({ id, date }) => setDoc(roomDoc('itinerary', id), { date }, { merge: true })));
+    };
+    const tripDates = () => {
+      const all = new Set(state.itinerary.map(i => i.date));
+      const { startDate, endDate } = state.trip;
+      const n = dayGap(startDate, endDate);
+      if (startDate && n >= 0 && n < 31) for (let k = 0; k <= n; k++) all.add(addDays(startDate, k));
+      return [...all].sort();
+    };
+
     const attachRoomListeners = async () => {
       if (unsubMeta) unsubMeta();
       if (unsubItin) unsubItin();
@@ -1469,6 +1489,26 @@
       const tktSnap = await getDocs(roomCol('tickets'));
       if (itinSnap.empty && tktSnap.empty) {
         await window.resetSampleData();
+      }
+
+      // chuyển một lần từ lịch cũ 15/10/2026 sang 15/1 - 21/1/2027
+      const meta = await getDoc(roomDoc('meta', 'main'));
+      if (meta.exists() && meta.data().startDate === '2026-10-15') {
+        const snap = await getDocs(roomCol('itinerary'));
+        state.itinerary = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+        await shiftItinerary(dayGap('2026-10-15', '2027-01-15'));
+        await setDoc(roomDoc('meta', 'main'), { startDate: '2027-01-15', endDate: '2027-01-21' }, { merge: true });
+      }
+
+      // ghi hai chặng bay về (chỉ chạy một lần)
+      const trip = await getDoc(roomDoc('meta', 'main'));
+      if (trip.exists() && !trip.data().flightsV1) {
+        for (const { id, ...item } of sampleItinerary.filter(i => /^d(6|7)-/.test(i.id))) {
+          const { estimated, actual, ...info } = item;
+          const old = await getDoc(roomDoc('itinerary', id));
+          await setDoc(roomDoc('itinerary', id), old.exists() ? info : item, { merge: true });
+        }
+        await setDoc(roomDoc('meta', 'main'), { flightsV1: true }, { merge: true });
       }
 
       unsubMeta = onSnapshot(roomDoc('meta', 'main'), (snap) => {
