@@ -397,7 +397,7 @@
 
 
     <section id="tab-places" class="hidden space-y-5">
-      <h2 class="text-xl font-bold text-slate-800">Khám phá • Ẩm thực • Mua sắm</h2>
+      <h2 class="text-xl font-bold text-slate-800">Đi đâu, ăn gì, mua gì</h2>
       <p class="text-xs text-slate-500">Bấm giữ tên tiếng Trung để copy, đưa cho tài xế hoặc dán vào bản đồ. Kiểm tra giờ mở cửa và đặt vé trước khi đi.</p>
       <h3 class="text-lg font-bold text-slate-800 pt-2 border-t-2 border-blush-100">Thượng Hải</h3>
       <h4 data-icon="🏯">Chỗ tham quan</h4>
@@ -503,11 +503,6 @@
           </button>
         </div>
         <audio id="ig-audio-element" class="hidden"></audio>
-      </div>
-
-      <div class="pastel-card p-4 space-y-2">
-        <p class="text-sm font-bold text-slate-800">Hiệu ứng âm thanh (nghe được cả khi không có mạng)</p>
-        <div id="sfx-list" class="flex flex-wrap gap-2"></div>
       </div>
 
       <!-- Search & Vibe Filter -->
@@ -817,11 +812,11 @@
       allExpanded: false,
       trip: {
         name: "Thượng Hải - Ô Trấn - Hàng Châu",
-        startDate: "2027-01-15",
-        endDate: "2027-01-21",
+        startDate: "2026-10-15",
+        endDate: "2026-10-20",
         p1Name: "QNhi",
         p2Name: "QAnh",
-        rate: 3950
+        rate: 3550
       },
       itinerary: [],
       tickets: []
@@ -830,11 +825,11 @@
     // Sample Data: Relaxed & Popular 2-person itinerary (DAD -> HAN -> PVG | HGH -> HAN -> DAD)
     const sampleTrip = {
       name: "Thượng Hải - Ô Trấn - Hàng Châu",
-      startDate: "2027-01-15",
-      endDate: "2027-01-21",
+      startDate: "2026-10-15",
+      endDate: "2026-10-20",
       p1Name: "QNhi",
       p2Name: "QAnh",
-      rate: 3950
+      rate: 3550
     };
 
     // Tab Di chuyển để trống để bạn tự thêm
@@ -1316,7 +1311,7 @@
       setVal('set-end-date', trip.endDate || '');
       setVal('set-p1-name', trip.p1Name || 'QNhi');
       setVal('set-p2-name', trip.p2Name || 'QAnh');
-      setVal('set-rate', trip.rate || 3950);
+      setVal('set-rate', trip.rate || 3550);
       setVal('set-room-id', state.roomId || 'shared_trip_51287');
     };
 
@@ -1847,46 +1842,6 @@
       document.head.appendChild(sc);
     });
 
-    // Hiệu ứng tự tạo bằng Web Audio: chạy offline
-    // mỗi nốt: [tần số, bắt đầu, độ dài, dạng sóng]
-    const SFX = {
-      '✨ Lấp lánh': [1319,1568,2093,2637,3136].map((f,i) => [f, i*.08, .35, 'sine']),
-      '🫧 Pop': [[400,0,.08,'sine'],[800,.05,.1,'sine']],
-      '✈️ Ting tong sân bay': [[784,0,.6,'sine'],[622,.5,.9,'sine']],
-      '📸 Tách ảnh': [[2500,0,.03,'square'],[1200,.09,.05,'square']],
-      '💗 Tim đập': [[90,0,.15,'sine'],[90,.22,.18,'sine'],[90,.8,.15,'sine'],[90,1.02,.18,'sine']],
-      '🎉 Ta-da': [[523,0,.15,'triangle'],[659,.12,.15,'triangle'],[784,.24,.15,'triangle'],[1047,.36,.7,'triangle']],
-      '🎠 Giai điệu kẹo ngọt': [659,784,988,784,880,1047,988,784,659,784,880,587,659].map((f,i) => [f, i*.22, .3, 'triangle'])
-    };
-    const scheduleSfx = (ctx, notes) => notes.forEach(([f, t, d, type]) => {
-      const o = ctx.createOscillator(), g = ctx.createGain(), at = ctx.currentTime + t;
-      o.type = type; o.frequency.value = f;
-      g.gain.setValueAtTime(type === 'square' ? .15 : .4, at);
-      g.gain.exponentialRampToValueAtTime(.001, at + d);
-      o.connect(g).connect(ctx.destination); o.start(at); o.stop(at + d);
-    });
-    let sfxCtx;
-    window.playSfx = (name) => {
-      sfxCtx = sfxCtx || new (window.AudioContext || window.webkitAudioContext)();
-      sfxCtx.resume(); scheduleSfx(sfxCtx, SFX[name]);
-    };
-    window.saveSfx = async (name) => {
-      const rate = 44100, len = Math.max(...SFX[name].map(n => n[1] + n[2])) + .1;
-      const off = new OfflineAudioContext(1, Math.ceil(rate * len), rate);
-      scheduleSfx(off, SFX[name]);
-      const pcm = (await off.startRendering()).getChannelData(0);
-      const v = new DataView(new ArrayBuffer(44 + pcm.length * 2));
-      const str = (p, t) => [...t].forEach((c, i) => v.setUint8(p + i, c.charCodeAt(0)));
-      str(0,'RIFF'); v.setUint32(4, 36 + pcm.length*2, true); str(8,'WAVEfmt '); v.setUint32(16,16,true);
-      v.setUint16(20,1,true); v.setUint16(22,1,true); v.setUint32(24,rate,true); v.setUint32(28,rate*2,true);
-      v.setUint16(32,2,true); v.setUint16(34,16,true); str(36,'data'); v.setUint32(40,pcm.length*2,true);
-      pcm.forEach((x, i) => v.setInt16(44 + i*2, Math.max(-1, Math.min(1, x)) * 32767, true));
-      const link = document.createElement('a');
-      link.href = URL.createObjectURL(new Blob([v], { type: 'audio/wav' }));
-      link.download = name.replace(/^\S+ /, '') + '.wav'; link.click();
-    };
-    document.getElementById('sfx-list').innerHTML = Object.keys(SFX).map(k => `<span class="inline-flex rounded-full border-2 border-lavender-100 bg-white overflow-hidden text-xs font-bold"><button type="button" onclick="playSfx('${k}')" class="px-3 py-2 hover:bg-lavender-50">${k}</button><button type="button" onclick="saveSfx('${k}')" class="px-2.5 py-2 text-lavender-500 border-l border-lavender-100" title="Tải file .wav"><i class="fa-solid fa-download"></i></button></span>`).join('');
-
     window.playSong = async (idx) => {
       const song = musicLibrary[idx];
       if (!song || !audioEl) return;
@@ -1899,6 +1854,8 @@
 
       currentPlayingIdx = idx;
       isLoadingAudio = true;
+      // điện thoại chỉ cho phát ngay lúc chạm, nên "mở khoá" trước khi tải bài
+      if (!previewCache[idx]) { audioEl.src = 'data:audio/wav;base64,UklGRmQGAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YUAGAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA'; audioEl.play().catch(() => {}); }
       updatePlayerUI();
       renderMusicList();
 
@@ -1914,11 +1871,13 @@
           audioEl.src = previewUrl;
           await audioEl.play();
         } else {
+          audioEl.removeAttribute('src');
           showToast('Chưa có bản nghe thử trên iTunes, bấm nút Bản đủ nhé!', true);
         }
       } catch (err) {
         console.warn('Audio preview error:', err);
-        showToast('Không tải được bản nghe thử, thử bấm Bản đủ nha!', true);
+        if (err.name === 'NotAllowedError') showToast('Bấm Nghe thử lần nữa nhé!', true);
+        else { audioEl.removeAttribute('src'); showToast('Không tải được bản nghe thử, thử bấm Bản đủ nha!', true); }
       } finally {
         isLoadingAudio = false;
         updatePlayerUI();
@@ -2009,6 +1968,18 @@
     };
     const el = (tag, cls, text) => { const e = document.createElement(tag); e.className = cls; e.textContent = text || ''; return e; };
     const btn = (cls, text, fn) => { const b = el('button', cls, text); b.type = 'button'; b.onclick = fn; return b; };
+    const AREA = {'Bến Thượng Hải':'Trung Sơn Đông Nhất Lộ, Hoàng Phố','Đường Nam Kinh':'Nam Kinh Đông Lộ, Hoàng Phố','Dự Viên và':'An Nhân Nhai, Hoàng Phố','Phố Vũ Khang':'Đường Vũ Khang, Từ Hối','Điền Tử Phường':'Ngõ 210 Thái Khang Lộ, Hoàng Phố','Lục Gia Chủy':'Phố Đông','Disneyland':'Xuyên Sa, Phố Đông','Tây Sách':'Trấn Ô Trấn, Đồng Hương','Đông Sách':'Trấn Ô Trấn, Đồng Hương','Tây Hồ':'Quận Tây Hồ, Hàng Châu','Tháp Lôi':'Nam Sơn Lộ, Tây Hồ','Phố cổ Hà':'Hà Phường Nhai, Thượng Thành','Chùa Linh':'Linh Ẩn Lộ, Tây Hồ','Làng trà':'Thôn Long Tỉnh, Tây Hồ','Nam Tường':'Khu Dự Viên, Hoàng Phố','Tiểu Dương':'Chuỗi nhiều chi nhánh','Giai Gia':'Đường Hoàng Hà, Hoàng Phố','Lâu Ngoại':'Cô Sơn Lộ, Tây Hồ','Tri Vị':'Khu Thượng Thành, có chi nhánh','Cửa hàng Thực':'720 Nam Kinh Đông Lộ','Pop Mart':'Có cửa hàng trên đường Nam Kinh','Chợ Dự':'Khu Dự Viên, Hoàng Phố','Vải hoa':'Trong cổ trấn Ô Trấn','Quạt Vương':'Khu Hà Phường Nhai','Trà Long':'Thôn Long Tỉnh hoặc Hà Phường Nhai'};
+    const copyText = async (text, b) => {
+      const old = b.textContent;
+      let ok = true;
+      try { await navigator.clipboard.writeText(text); }
+      catch (e) {
+        const t = document.createElement('textarea'); t.value = text; document.body.appendChild(t);
+        t.select(); t.setSelectionRange(0, text.length); ok = document.execCommand('copy'); t.remove();
+      }
+      b.textContent = ok ? '✅ Đã copy' : 'Bấm giữ tên để copy';
+      setTimeout(() => { b.textContent = old; }, 1500);
+    };
     const makeCard = ([n, zh, d]) => {
       const c = el('div', 'pastel-card p-4');
       const fields = [el('h4', 'text-sm font-bold text-slate-800', n), el('p', 'text-sm text-lavender-500 font-bold', zh), el('p', 'text-xs text-slate-600 mt-1', d)];
@@ -2020,9 +1991,18 @@
           f.oninput = save;
         } else if (i === 1) f.classList.add('select-all');
       });
-      const a = el('a', 'inline-block mt-2 text-xs font-bold text-blush-500', 'Tìm trên Amap');
+      const a = el('a', 'inline-block mt-2 text-xs font-bold text-blush-500', '🧭 Chỉ đường');
       a.target = '_blank'; a.rel = 'noopener'; a.href = 'https://uri.amap.com/search?keyword=' + encodeURIComponent((zh || n).split(' · ')[0]);
       c.append(...fields, editing ? btn('mt-2 text-xs font-bold text-rose-500', 'Xoá mục này', () => { c.remove(); save(); }) : a);
+      const key = Object.keys(AREA).find(k => n.startsWith(k));
+      if (key && !editing) c.insertBefore(el('div', 'place-loc', '📍 ' + AREA[key]), a);
+      if (!editing) {
+        const row = el('div', 'flex flex-wrap gap-2 mt-2');
+        [['📋 Copy tên Trung', zh], ['📋 Copy tên Việt', n]].forEach(([label, text]) => {
+          if (text) row.append(btn('copy-btn', label, e => copyText(text, e.currentTarget)));
+        });
+        c.insertBefore(row, a);
+      }
       return c;
     };
     const render = data => grids.forEach((g, i) => {
@@ -2057,6 +2037,32 @@
 #tab-places>h4{display:table;font-size:.95rem;font-weight:800;color:#5b21b6;background:#ede9fe;border-radius:999px;padding:7px 16px}
 #tab-places>h4::before{content:attr(data-icon) " "}
 #tab-places .pastel-card h4{font-size:1rem}
+#tab-places .pastel-card{position:relative;overflow:hidden;border-top:5px solid #f472b6;transition:transform .25s,box-shadow .25s;animation:popIn .5s both}
+#tab-places .pastel-card:nth-child(2n){border-top-color:#a78bfa;animation-delay:.1s}
+#tab-places .pastel-card:nth-child(3n){border-top-color:#34d399;animation-delay:.2s}
+#tab-places .pastel-card:hover,#tab-places .pastel-card:active{transform:translateY(-6px) rotate(-.6deg);box-shadow:0 14px 26px rgba(219,39,119,.22)}
+#tab-places .pastel-card::after{content:"";position:absolute;top:0;left:-80%;width:50%;height:100%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.7),transparent);transform:skewX(-20deg);pointer-events:none;transition:left .6s}
+#tab-places .pastel-card:hover::after,#tab-places .pastel-card:active::after{left:130%}
+#tab-places .place-loc{font-size:.75rem;font-weight:700;color:#0f766e;margin-top:8px}
+#tab-places .pastel-card a{display:inline-block;background:#db2777;color:#fff;border-radius:999px;padding:6px 14px}
+#tab-places>h2{background-size:200% 200%;background-image:linear-gradient(120deg,#db2777,#7c3aed,#db2777);animation:flow 6s ease infinite}
+#tab-places>h4{animation:sway 2.5s ease-in-out infinite}
+#tab-places .copy-btn{font-size:.75rem;font-weight:700;color:#5b21b6;background:#ede9fe;border-radius:999px;padding:8px 12px}
+#itinerary-accordion-list>div{--c:#db2777;--bg:#fce7f3;border:2px solid var(--c);border-left-width:10px}
+#itinerary-accordion-list>div:nth-child(5n+2){--c:#7c3aed;--bg:#ede9fe}
+#itinerary-accordion-list>div:nth-child(5n+3){--c:#0f766e;--bg:#ccfbf1}
+#itinerary-accordion-list>div:nth-child(5n+4){--c:#c2410c;--bg:#ffedd5}
+#itinerary-accordion-list>div:nth-child(5n+5){--c:#1d4ed8;--bg:#dbeafe}
+#itinerary-accordion-list>div+div{margin-top:1.75rem}
+#itinerary-accordion-list>div>button{background:var(--bg)}
+#itinerary-accordion-list>div>button>div:first-child>div:first-child{background:var(--c);color:#fff;width:3.25rem;height:3.25rem}
+#itinerary-accordion-list h3{color:var(--c);font-size:1.1rem}
+#itinerary-accordion-list .accordion-content>div>div{border:1px solid var(--bg);border-left:5px solid var(--c)}
+#itinerary-accordion-list .accordion-content>div>div>div:first-child>span{background:var(--bg);color:var(--c)}
+@keyframes popIn{from{opacity:0;transform:translateY(24px) scale(.95)}}
+@keyframes flow{50%{background-position:100% 50%}}
+@keyframes sway{50%{transform:translateX(6px)}}
+@media (prefers-reduced-motion:reduce){#tab-places *{animation:none!important;transition:none!important}}
 </style>
 </body>
 </html>
