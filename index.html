@@ -734,6 +734,7 @@
             <input type="datetime-local" id="tkt-arr" class="w-full px-3.5 py-2.5 rounded-xl border-2 border-blush-100 outline-none text-xs font-semibold" />
           </div>
         </div>
+        <div class="rounded-2xl bg-lavender-50 p-3 space-y-3"><label class="flex items-center gap-2 text-sm font-bold text-lavender-500"><input type="checkbox" id="tkt-transit" onchange="document.getElementById('tkt-transit-box').classList.toggle('hidden', !this.checked)"> Có quá cảnh</label><div id="tkt-transit-box" class="hidden space-y-3"><label class="block text-xs font-bold text-slate-600">Điểm quá cảnh<input type="text" id="tkt-via" placeholder="VD: Hà Nội (HAN)" class="w-full px-3.5 py-2.5 rounded-xl border-2 border-blush-100 outline-none text-sm bg-white" /></label><div class="grid grid-cols-1 sm:grid-cols-2 gap-3"><label class="block text-xs font-bold text-slate-600">Giờ đến điểm quá cảnh<input type="datetime-local" id="tkt-via-arr" placeholder="" class="w-full px-3.5 py-2.5 rounded-xl border-2 border-blush-100 outline-none text-sm bg-white" /></label><label class="block text-xs font-bold text-slate-600">Giờ bay tiếp<input type="datetime-local" id="tkt-via-dep" placeholder="" class="w-full px-3.5 py-2.5 rounded-xl border-2 border-blush-100 outline-none text-sm bg-white" /></label></div><label class="block text-xs font-bold text-slate-600">Số hiệu chuyến nối (nếu khác)<input type="text" id="tkt-via-flight" placeholder="VD: HO1330" class="w-full px-3.5 py-2.5 rounded-xl border-2 border-blush-100 outline-none text-sm bg-white" /></label></div></div>
         <div>
           <label class="block text-xs font-bold text-slate-600 mb-1">Nhà ga / Terminal / Ghi chú</label>
           <input type="text" id="tkt-terminal" placeholder="VD: Terminal T2 - Quầy D" class="w-full px-3.5 py-2.5 rounded-xl border-2 border-blush-100 outline-none text-sm" />
@@ -1031,6 +1032,8 @@
         document.getElementById('tkt-dep').value = t.dep || '';
         document.getElementById('tkt-arr').value = t.arr || '';
         document.getElementById('tkt-terminal').value = t.terminal || '';
+        document.getElementById('tkt-transit').checked = !!t.via;
+        ['via', 'via-arr', 'via-dep', 'via-flight'].forEach((k, n) => { document.getElementById('tkt-' + k).value = [t.via, t.viaArr, t.viaDep, t.viaFlight][n] || ''; });
         document.getElementById('tkt-est').value = t.estimated || 0;
         document.getElementById('tkt-act').value = t.actual || 0;
         document.getElementById('tkt-payer').value = t.payer || 'fund';
@@ -1041,6 +1044,7 @@
         document.getElementById('tkt-payer').value = 'fund';
         document.getElementById('tkt-split').value = 'split';
       }
+      document.getElementById('tkt-transit-box').classList.toggle('hidden', !document.getElementById('tkt-transit').checked);
       openModal('modal-ticket');
     };
 
@@ -1176,6 +1180,10 @@
       decorateDays(accContainer, dates);
 
       // Tickets List
+      const layover = (a, b) => {
+        const m = Math.round((new Date(b) - new Date(a)) / 60000);
+        return m > 0 ? ` (chờ ${Math.floor(m / 60)} giờ ${m % 60} phút)` : '';
+      };
       const tktContainer = document.getElementById('tickets-list');
       const sortedTickets = [...tickets].sort((a, b) => (a.dep || '').localeCompare(b.dep || ''));
       if (sortedTickets.length === 0) {
@@ -1217,6 +1225,7 @@
                   <p class="text-[11px] text-slate-500 font-semibold">${formatDateTimeVN(t.arr)}</p>
                 </div>
               </div>
+              ${t.via ? `<div class="rounded-xl bg-lavender-50 p-3 text-xs text-slate-600"><p class="font-bold text-lavender-500">🔁 Quá cảnh: ${t.via}${layover(t.viaArr, t.viaDep)}</p><p>Đến: ${t.viaArr ? formatDateTimeVN(t.viaArr) : '---'} • Bay tiếp: ${t.viaDep ? formatDateTimeVN(t.viaDep) : '---'}${t.viaFlight ? ' • ' + t.viaFlight : ''}</p></div>` : ''}
               ${t.terminal ? `<p class="text-xs text-slate-500"><i class="fa-solid fa-circle-info text-mint-400 mr-1"></i>${t.terminal}</p>` : ''}
               <div class="flex items-center justify-between pt-1 border-t border-blush-50 text-xs">
                 <span class="px-2 py-0.5 rounded-full font-bold ${payerBadgeCls}">Trả: ${payerName}</span>
@@ -1401,6 +1410,7 @@
         dep: document.getElementById('tkt-dep').value,
         arr: document.getElementById('tkt-arr').value,
         terminal: document.getElementById('tkt-terminal').value.trim(),
+        ...Object.fromEntries(['via', 'viaArr', 'viaDep', 'viaFlight'].map((key, n) => [key, document.getElementById('tkt-transit').checked ? document.getElementById('tkt-' + ['via', 'via-arr', 'via-dep', 'via-flight'][n]).value.trim() : ''])),
         estimated: Number(document.getElementById('tkt-est').value) || 0,
         actual: Number(document.getElementById('tkt-act').value) || 0,
         payer: document.getElementById('tkt-payer').value,
