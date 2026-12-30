@@ -1761,10 +1761,10 @@
       if (currentPlayingIdx >= 0) window.copySongName(currentPlayingIdx);
     };
 
-    window.openSongNetease = (idx) => {
+    window.openSongApple = (idx) => {
       const song = musicLibrary[idx];
       if (!song) return;
-      const url = `https://music.163.com/#/search/m/?s=${encodeURIComponent(song.title + ' ' + song.artist)}`;
+      const url = `https://music.apple.com/vn/search?term=${encodeURIComponent(song.title + ' ' + song.artist)}`;
       window.open(url, '_blank', 'noopener,noreferrer');
     };
 
@@ -1838,7 +1838,7 @@
       const timer = setTimeout(() => { done(); reject(new Error('timeout')); }, 10000);
       window[cb] = (d) => { done(); resolve(d.results || []); };
       sc.onerror = () => { done(); reject(new Error('network')); };
-      sc.src = `https://itunes.apple.com/search?term=${encodeURIComponent(term)}&media=music&limit=8&callback=${cb}`;
+      sc.src = `https://itunes.apple.com/search?term=${encodeURIComponent(term)}&entity=song&country=vn&limit=8&callback=${cb}`;
       document.head.appendChild(sc);
     });
 
@@ -1872,12 +1872,12 @@
           await audioEl.play();
         } else {
           audioEl.removeAttribute('src');
-          showToast('Chưa có bản nghe thử trên iTunes, bấm nút Bản đủ nhé!', true);
+          showToast('Chưa có bản nghe thử trên iTunes, bấm nút Apple Music nhé!', true);
         }
       } catch (err) {
         console.warn('Audio preview error:', err);
         if (err.name === 'NotAllowedError') showToast('Bấm Nghe thử lần nữa nhé!', true);
-        else { audioEl.removeAttribute('src'); showToast('Không tải được bản nghe thử, thử bấm Bản đủ nha!', true); }
+        else { audioEl.removeAttribute('src'); showToast('Không tải được bản nghe thử, kiểm tra mạng rồi thử lại nha!', true); }
       } finally {
         isLoadingAudio = false;
         updatePlayerUI();
@@ -1941,8 +1941,8 @@
               <button type="button" onclick="copySongName(${idx})" class="py-2 px-3 rounded-xl bg-mint-50 hover:bg-mint-100 border border-mint-200 text-mint-500 text-xs font-bold transition flex items-center gap-1" title="Copy tên bài hát để dán vào Instagram Story">
                 <i class="fa-regular fa-copy"></i> Copy
               </button>
-              <button type="button" onclick="openSongNetease(${idx})" class="py-2 px-3 rounded-xl bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-500 text-xs font-bold transition flex items-center gap-1" title="Tìm bản đầy đủ trên NetEase (mở được ở Trung Quốc)">
-                Bản đủ
+              <button type="button" onclick="openSongApple(${idx})" class="py-2 px-3 rounded-xl bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-500 text-xs font-bold transition flex items-center gap-1" title="Tìm bài trên Apple Music">
+                Apple Music
               </button>
             </div>
           </div>
