@@ -408,7 +408,6 @@
         <div class="pastel-card p-4"><h4 class="text-sm font-bold text-slate-800">Phố Vũ Khang</h4><p class="text-sm text-lavender-500 font-bold select-all">武康路</p><p class="text-xs text-slate-600 mt-1">Chụp ảnh trước tòa nhà Wukang, ngồi cà phê dưới hàng cây ngô đồng.</p><a href="https://uri.amap.com/search?keyword=武康路" target="_blank" rel="noopener" class="inline-block mt-2 text-xs font-bold text-blush-500">Mở bản đồ Amap</a></div>
         <div class="pastel-card p-4"><h4 class="text-sm font-bold text-slate-800">Điền Tử Phường</h4><p class="text-sm text-lavender-500 font-bold select-all">田子坊</p><p class="text-xs text-slate-600 mt-1">Dạo ngõ nhỏ, mua đồ thủ công, uống trà sữa.</p><a href="https://uri.amap.com/search?keyword=田子坊" target="_blank" rel="noopener" class="inline-block mt-2 text-xs font-bold text-blush-500">Mở bản đồ Amap</a></div>
         <div class="pastel-card p-4"><h4 class="text-sm font-bold text-slate-800">Lục Gia Chủy</h4><p class="text-sm text-lavender-500 font-bold select-all">陆家嘴</p><p class="text-xs text-slate-600 mt-1">Lên đài quan sát của một tòa tháp, đi cầu bộ hành tròn.</p><a href="https://uri.amap.com/search?keyword=陆家嘴" target="_blank" rel="noopener" class="inline-block mt-2 text-xs font-bold text-blush-500">Mở bản đồ Amap</a></div>
-        <div class="pastel-card p-4"><h4 class="text-sm font-bold text-slate-800">Disneyland Thượng Hải (nếu thích)</h4><p class="text-sm text-lavender-500 font-bold select-all">上海迪士尼度假区</p><p class="text-xs text-slate-600 mt-1">Dành trọn một ngày: chơi trò, xem diễu hành và pháo hoa nếu có.</p><a href="https://uri.amap.com/search?keyword=上海迪士尼度假区" target="_blank" rel="noopener" class="inline-block mt-2 text-xs font-bold text-blush-500">Mở bản đồ Amap</a></div>
       </div>
       <h4 data-icon="🥟">Quán ăn</h4>
       <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
@@ -1534,6 +1533,12 @@
       }
     };
 
+    // bỏ Disneyland, thêm giờ ăn trưa và nghỉ
+    const PLAN_UPD = {"d2-2": {"date": "2027-01-17", "time": "14:30"}, "d3-1": {"time": "09:30", "title": "Dạo phố Vũ Khang (Wukang Road)", "location": "Vũ Khang Lộ, Từ Hối", "notes": "Chụp tòa nhà Wukang, cà phê sáng", "estimated": 0, "actual": 0}, "d3-2": {"time": "18:00", "title": "Ăn tối & về khách sạn nghỉ ngơi", "location": "Thượng Hải", "notes": "Ngủ sớm, mai đi Ô Trấn", "estimated": 0, "actual": 0}};
+    const PLAN_NEW = {"x16-lunch": {"date": "2027-01-16", "time": "11:15", "title": "Ăn trưa", "location": "Gần Dự Viên", "notes": "", "estimated": 0, "actual": 0, "payer": "fund", "split": "split"}, "x17-lunch": {"date": "2027-01-17", "time": "11:30", "title": "Ăn trưa", "location": "Từ Hối", "notes": "", "estimated": 0, "actual": 0, "payer": "fund", "split": "split"}, "x17-rest": {"date": "2027-01-17", "time": "12:30", "title": "Nghỉ trưa", "location": "Khách sạn", "notes": "", "estimated": 0, "actual": 0, "payer": "fund", "split": "split"}, "x18-lunch": {"date": "2027-01-18", "time": "12:00", "title": "Ăn trưa", "location": "Ô Trấn", "notes": "", "estimated": 0, "actual": 0, "payer": "fund", "split": "split"}, "x18-rest": {"date": "2027-01-18", "time": "16:30", "title": "Nghỉ ngơi", "location": "Khách sạn ở Tây Sách", "notes": "", "estimated": 0, "actual": 0, "payer": "fund", "split": "split"}, "x19-lunch": {"date": "2027-01-19", "time": "12:00", "title": "Ăn trưa", "location": "Ven Tây Hồ", "notes": "", "estimated": 0, "actual": 0, "payer": "fund", "split": "split"}, "x19-rest": {"date": "2027-01-19", "time": "13:00", "title": "Nghỉ ngơi", "location": "Khách sạn hoặc quán trà", "notes": "", "estimated": 0, "actual": 0, "payer": "fund", "split": "split"}};
+    sampleItinerary.forEach(i => Object.assign(i, PLAN_UPD[i.id]));
+    Object.entries(PLAN_NEW).forEach(([id, v]) => sampleItinerary.push({ id, ...v }));
+
     const attachRoomListeners = async () => {
       if (unsubMeta) unsubMeta();
       if (unsubItin) unsubItin();
@@ -1577,6 +1582,16 @@
           if (old.exists()) await setDoc(roomDoc('itinerary', id), patch, { merge: true });
         }
         await setDoc(roomDoc('meta', 'main'), { flightsV2: true }, { merge: true });
+      }
+
+      const plan = await getDoc(roomDoc('meta', 'main'));
+      if (plan.exists() && !plan.data().planV3) {
+        for (const [id, patch] of Object.entries(PLAN_UPD)) {
+          const old = await getDoc(roomDoc('itinerary', id));
+          if (old.exists()) await setDoc(roomDoc('itinerary', id), patch, { merge: true });
+        }
+        for (const [id, item] of Object.entries(PLAN_NEW)) await setDoc(roomDoc('itinerary', id), item);
+        await setDoc(roomDoc('meta', 'main'), { planV3: true }, { merge: true });
       }
 
       unsubMeta = onSnapshot(roomDoc('meta', 'main'), (snap) => {
@@ -2139,7 +2154,7 @@
     sec.querySelector('h2').after(bar);
     let data = original;
     try { const x = JSON.parse(localStorage.getItem(KEY)); if (x && x.length === grids.length) data = x; } catch (e) {}
-    render(data);
+    render(data.map(g => g.filter(c => !c[0].startsWith('Disneyland'))));
   })();
   </script>
   <style>.edit-field{border:1px dashed #f9a8d4;border-radius:6px;padding:2px 6px;margin-top:4px;min-height:1.6em}.edit-field:empty::before{content:attr(data-hint);color:#94a3b8}</style>
