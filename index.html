@@ -1591,6 +1591,33 @@
     const BUND_UPD = {"y17-lujia": {"time": "16:15", "title": "Check-in Lục Gia Chủy, 17:30 qua sông sang The Bund"}, "d1-4": {"time": "18:00", "title": "Ngắm The Bund lên đèn", "location": "外滩", "notes": "Đến trước 18:00 để chọn chỗ đẹp"}, "d3-2": {"time": "19:30", "title": "Ăn tối gần Bến Thượng Hải rồi về nghỉ", "location": "南京东路", "notes": ""}};
     sampleItinerary.forEach(i => Object.assign(i, BUND_UPD[i.id]));
 
+    // lịch mới ngày 16 và 17 (khách sạn Kyriad Marvelous Daning)
+    const HOTEL = '凯里亚德酒店(上海大宁国际广场店)';
+    const V7 = Object.fromEntries([
+      ['y16-arr', '16', '06:00', 'Hạ cánh, nhập cảnh & lấy hành lý', 'Sân bay Phố Đông (PVG)', ''],
+      ['d1-3', '16', '08:30', 'Về khách sạn Kyriad Marvelous Daning: gửi đồ / check-in sớm, ăn sáng nhẹ', HOTEL, 'Kyriad Marvelous Hotel Shanghai Daning International Plaza. Check-in sớm nếu có phòng'],
+      ['y16-free', '16', '10:00', 'Nghỉ ngơi hồi sức, ăn trưa & dạo nhẹ khu Đại Ninh', 'Daning International Plaza', '10:00 – 16:30, nghỉ lại sức sau chuyến bay đêm'],
+      ['d1-4', '16', '17:15', 'Ra Bến Thượng Hải giữ chỗ ngắm lên đèn', '外滩', '17:15 – 17:45 xuất phát. Chụp toàn cảnh Lục Gia Chủy bên kia sông'],
+      ['d2-3', '16', '19:15', 'Ăn tối & dạo phố đi bộ Nam Kinh', '南京路步行街', '19:15 – 21:00. Đi bộ thẳng từ Bến sang; quà vặt: kẹo Thỏ Trắng, Pop Mart...'],
+      ['y16-back', '16', '21:00', 'Taxi hoặc Metro Line 1 về khách sạn nghỉ ngơi', HOTEL, ''],
+      ['y17-bf', '17', '09:00', 'Ăn sáng xong, đi Phố Vũ Khang', '武康路', 'Xuất phát từ khách sạn Kyriad Marvelous Daning'],
+      ['d3-1', '17', '09:30', 'Chụp tòa nhà Wukang, dạo Vũ Khang – An Phúc', '武康路 · 安福路', '09:30 – 10:30, dưới hàng cây ngô đồng'],
+      ['y17-harmay', '17', '10:30', 'Mua sắm mỹ phẩm, đồ cá nhân ở HARMAY', 'HARMAY (武康路店)', '10:30 – 11:30'],
+      ['x17-lunch', '17', '11:45', 'Ăn trưa khu Từ Hối / Tĩnh An', 'Từ Hối / Tĩnh An', '11:45 – 13:00, không quay về khách sạn giữa chừng'],
+      ['d2-2', '17', '13:15', 'Dạo Tân Thiên Địa, cà phê nghỉ chân', '新天地', '13:15 – 15:00. Phố kiểu châu Âu, chụp ảnh nhà gạch cổ Shikumen'],
+      ['d2-1', '17', '15:15', 'Tham quan Dự Viên', '豫园', '15:15 – 16:30. Muốn vào vườn cổ thì vào trước 16:00'],
+      ['y17-yumarket', '17', '16:30', 'Dạo Chợ Dự Viên & Miếu Thành Hoàng, ăn tối', '豫园商城 · 城隍庙', '16:30 – 19:30. Ngắm đèn lồng, ăn tiểu long bao (Nam Tường Man Đầu) hoặc quán ăn vặt phố cổ'],
+      ['d3-2', '17', '19:30', 'Về khách sạn nghỉ ngơi, thu dọn đồ', HOTEL, '19:30 – 20:00. Chuẩn bị sáng 18 đi Ô Trấn']
+    ].map(([id, day, time, title, location, notes]) => [id, { date: '2027-01-' + day, time, title, location, notes }]));
+    // mục cũ không còn trong lịch mới
+    const V7_DROP = ['x16-lunch', 'x17-rest', 'y17-bund', 'y17-north', 'y17-lujia'];
+    const NO_COST = { estimated: 0, actual: 0, payer: 'fund', split: 'split' };
+    for (let k = sampleItinerary.length - 1; k >= 0; k--) if (V7_DROP.includes(sampleItinerary[k].id)) sampleItinerary.splice(k, 1);
+    Object.entries(V7).forEach(([id, v]) => {
+      const old = sampleItinerary.find(i => i.id === id);
+      if (old) Object.assign(old, v); else sampleItinerary.push({ id, ...NO_COST, ...v });
+    });
+
     // Vé ở tab Di chuyển là dữ liệu gốc: lịch trình chỉ hiển thị lại
     const ticketRows = () => state.tickets.flatMap(t => {
       const date = (t.dep || t.day || '').slice(0, 10);
@@ -1711,6 +1738,20 @@
       if (v6.exists() && !v6.data().planV6) {
         await syncFlights();
         await setDoc(roomDoc('meta', 'main'), { planV6: true }, { merge: true });
+      }
+
+      const v7 = await getDoc(roomDoc('meta', 'main'));
+      if (v7.exists() && !v7.data().planV7) {
+        for (const [id, patch] of Object.entries(V7)) {
+          const old = await getDoc(roomDoc('itinerary', id));
+          await setDoc(roomDoc('itinerary', id), old.exists() ? patch : { ...NO_COST, ...patch }, { merge: true });
+        }
+        for (const id of V7_DROP) {
+          const old = await getDoc(roomDoc('itinerary', id));
+          // giữ lại nếu đã ghi tiền, để không mất số liệu chi phí
+          if (old.exists() && !Number(old.data().estimated) && !Number(old.data().actual)) await deleteDoc(roomDoc('itinerary', id));
+        }
+        await setDoc(roomDoc('meta', 'main'), { planV7: true }, { merge: true });
       }
 
       unsubMeta = onSnapshot(roomDoc('meta', 'main'), (snap) => {
