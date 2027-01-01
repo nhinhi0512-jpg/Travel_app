@@ -1047,10 +1047,29 @@
       return '2 người';
     };
 
+    // Xoá khỏi tab Chi phí = chỉ đánh dấu hideBudget, không đụng tới lịch trình.
+    // Nếu sau này mục đó có tiền thực chi thì tự hiện lại.
+    const isRemoved = (x) => !!x.hideBudget && !(Number(x.actual) > 0);
+    let removedOpen = false;
+    window.toggleRemoved = (open) => { removedOpen = open; };
+    window.setBudgetHidden = async (col, id, hide) => {
+      const item = state[col].find(x => x.id === id);
+      if (!item) return;
+      const est = Number(item.estimated) || 0;
+      if (hide && est > 0 && !confirm(`Mục này đang có dự chi ${formatMoney(est)}. Xoá khỏi tab Chi phí? (Lịch trình vẫn giữ nguyên)`)) return;
+      item.hideBudget = hide;
+      renderAll();
+      try {
+        if (useCloud) await setDoc(roomDoc(col, id), { hideBudget: hide }, { merge: true });
+        showToast(hide ? 'Đã xoá khỏi tab Chi phí' : 'Đã khôi phục khoản chi');
+      } catch (err) { console.error(err); showToast('Chưa lưu được, kiểm tra mạng nhé', true); }
+    };
+
     const calculateBudget = () => {
       let totalEst = 0, totalAct = 0, fundPaid = 0;
       let p1Paid = 0, p2Paid = 0, p1Share = 0, p2Share = 0;
       const process = (item) => {
+        if (isRemoved(item)) return;
         const est = Number(item.estimated) || 0;
         const act = Number(item.actual) || 0;
         totalEst += est; totalAct += act;
@@ -1109,11 +1128,18 @@
           <div class="flex-1 min-w-[180px]"><p class="text-sm font-bold text-slate-700">${r.title}</p>
             <p class="text-[11px] text-slate-500 font-semibold">${r.date ? formatDateVN(r.date) + ' · ' : ''}Trả: ${getPayerLabel(r.payer)} · ${getSplitLabel(r.split)}</p></div>
           <select onchange="setCat('${r.col}', '${r.id}', this.value)" aria-label="Nhóm chi phí" class="text-xs font-bold rounded-lg border-2 border-blush-100 bg-white text-slate-600 px-1 py-1">${Object.entries(CATS).map(([v, c]) => `<option value="${v}" ${v === k ? 'selected' : ''}>${c[0]}</option>`).join('')}</select>
-          <div class="text-right ml-auto"><p class="text-sm font-extrabold text-slate-800">${formatMoney(r.act)}</p><p class="text-[11px] text-slate-400 font-semibold">Dự: ${formatMoney(r.est)}</p></div></div>`).join('')}
+          <div class="text-right ml-auto"><p class="text-sm font-extrabold text-slate-800">${formatMoney(r.act)}</p><p class="text-[11px] text-slate-400 font-semibold">Dự: ${formatMoney(r.est)}</p></div>
+          ${Number(r.act) > 0 ? '<span class="w-8"></span>' : `<button type="button" onclick="setBudgetHidden('${r.col}', '${r.id}', true)" title="Xoá khỏi tab Chi phí" aria-label="Xoá khỏi tab Chi phí" class="w-8 h-8 rounded-lg text-slate-400 hover:bg-rose-50 hover:text-rose-500"><i class="fa-solid fa-trash text-xs"></i></button>`}</div>`).join('')}
       </details>`).join('');
-      document.getElementById('budget-ledger-body').innerHTML = rows.length
+      const removed = [['itinerary', state.itinerary], ['tickets', state.tickets]].flatMap(([col, l]) => l.filter(x => isRemoved(x) && (x.estimated > 0 || x.actual > 0)).map(x => ({ ...x, col })));
+      const removedBox = removed.length ? `<details ${removedOpen ? 'open' : ''} ontoggle="toggleRemoved(this.open)" class="rounded-2xl border-2 border-slate-100">
+        <summary class="cursor-pointer p-3 font-bold text-sm text-slate-500">Đã xoá khỏi chi phí (${removed.length})</summary>
+        ${removed.map(x => `<div class="p-3 border-t border-slate-100 flex items-center gap-2"><p class="flex-1 text-sm font-semibold text-slate-500">${x.title || x.name}</p>
+          <button type="button" onclick="setBudgetHidden('${x.col}', '${x.id}', false)" class="text-xs font-bold text-blush-500 px-2 py-1 rounded-lg hover:bg-blush-50">Khôi phục</button></div>`).join('')}
+      </details>` : '';
+      document.getElementById('budget-ledger-body').innerHTML = (rows.length
         ? `<div class="flex h-4 rounded-full overflow-hidden">${bar}</div><div class="grid grid-cols-2 sm:grid-cols-3 gap-2">${tiles}</div>${lists}`
-        : '<p class="py-6 text-center text-slate-400">Chưa có khoản chi nào.</p>';
+        : '<p class="py-6 text-center text-slate-400">Chưa có khoản chi nào.</p>') + removedBox;
     };
 
     // Render All Views
@@ -1308,8 +1334,8 @@
       p2NetEl.className = b.p2Net >= 0 ? 'font-bold text-mint-500' : 'font-bold text-rose-400';
 
       const rows = [
-        ...itinerary.filter(i => i.estimated > 0 || i.actual > 0).map(i => ({ id: i.id, col: 'itinerary', cat: i.cat, title: i.title, date: i.date, payer: i.payer, split: i.split, est: i.estimated, act: i.actual })),
-        ...tickets.filter(t => t.estimated > 0 || t.actual > 0).map(t => ({ id: t.id, col: 'tickets', cat: t.cat, title: t.name, date: (t.dep || t.day || '').slice(0, 10), payer: t.payer, split: t.split, est: t.estimated, act: t.actual }))
+        ...itinerary.filter(i => !isRemoved(i) && (i.estimated > 0 || i.actual > 0)).map(i => ({ id: i.id, col: 'itinerary', cat: i.cat, title: i.title, date: i.date, payer: i.payer, split: i.split, est: i.estimated, act: i.actual })),
+        ...tickets.filter(t => !isRemoved(t) && (t.estimated > 0 || t.actual > 0)).map(t => ({ id: t.id, col: 'tickets', cat: t.cat, title: t.name, date: (t.dep || t.day || '').slice(0, 10), payer: t.payer, split: t.split, est: t.estimated, act: t.actual }))
       ];
       document.getElementById('ledger-count').textContent = `${rows.length} khoản`;
       renderLedger(rows);
