@@ -208,14 +208,14 @@
         <button data-tab="itinerary" class="nav-tab px-5 py-2 rounded-xl text-sm font-bold transition flex items-center gap-2 tab-active">
           <i class="fa-solid fa-map-pin"></i> Lịch trình
         </button>
+        <button data-tab="places" class="nav-tab px-5 py-2 rounded-xl text-sm font-bold transition text-slate-600 hover:bg-white/60 flex items-center gap-2">
+          <i class="fa-solid fa-route"></i> Lộ trình
+        </button>
         <button data-tab="tickets" class="nav-tab px-5 py-2 rounded-xl text-sm font-bold transition text-slate-600 hover:bg-white/60 flex items-center gap-2">
           <i class="fa-solid fa-plane-departure"></i> Di chuyển
         </button>
         <button data-tab="budget" class="nav-tab px-5 py-2 rounded-xl text-sm font-bold transition text-slate-600 hover:bg-white/60 flex items-center gap-2">
           <i class="fa-solid fa-piggy-bank"></i> Chi phí & Chia tiền
-        </button>
-        <button data-tab="places" class="nav-tab px-5 py-2 rounded-xl text-sm font-bold transition text-slate-600 hover:bg-white/60 flex items-center gap-2">
-          <i class="fa-solid fa-location-dot"></i> Phải đi
         </button>
         <button data-tab="music" class="nav-tab px-5 py-2 rounded-xl text-sm font-bold transition text-slate-600 hover:bg-white/60 flex items-center gap-2">
           <i class="fa-solid fa-music"></i> Kho nhạc
@@ -378,69 +378,14 @@
     </section>
 
 
-    <section id="tab-places" class="hidden space-y-5">
-      <h2 class="text-xl font-bold text-slate-800">Đi đâu, ăn gì, mua gì</h2>
-      <p class="text-xs text-slate-500">Bấm giữ tên tiếng Trung để copy, đưa cho tài xế hoặc dán vào bản đồ. Kiểm tra giờ mở cửa và đặt vé trước khi đi.</p>
-      <h3 class="text-lg font-bold text-slate-800 pt-2 border-t-2 border-blush-100">Thượng Hải</h3>
-      <h4 data-icon="🏯">Chỗ tham quan</h4>
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
-        <div class="pastel-card p-4"><h4 class="text-sm font-bold text-slate-800">Bến Thượng Hải</h4><p class="text-sm text-lavender-500 font-bold select-all">外滩</p><p class="text-xs text-slate-600 mt-1">Ngắm toàn cảnh Lục Gia Chủy lúc lên đèn, quay video đi dạo ven sông.</p><a href="https://uri.amap.com/search?keyword=外滩" target="_blank" rel="noopener" class="inline-block mt-2 text-xs font-bold text-blush-500">Mở bản đồ Amap</a></div>
-        <div class="pastel-card p-4"><h4 class="text-sm font-bold text-slate-800">Đường Nam Kinh</h4><p class="text-sm text-lavender-500 font-bold select-all">南京路步行街</p><p class="text-xs text-slate-600 mt-1">Đi bộ, ăn vặt, mua quà, đi thẳng ra Bến Thượng Hải.</p><a href="https://uri.amap.com/search?keyword=南京路步行街" target="_blank" rel="noopener" class="inline-block mt-2 text-xs font-bold text-blush-500">Mở bản đồ Amap</a></div>
-        <div class="pastel-card p-4"><h4 class="text-sm font-bold text-slate-800">Dự Viên và miếu Thành Hoàng</h4><p class="text-sm text-lavender-500 font-bold select-all">豫园</p><p class="text-xs text-slate-600 mt-1">Thăm vườn cổ, ăn tiểu long bao, chụp phố đèn lồng buổi tối.</p><a href="https://uri.amap.com/search?keyword=豫园" target="_blank" rel="noopener" class="inline-block mt-2 text-xs font-bold text-blush-500">Mở bản đồ Amap</a></div>
-        <div class="pastel-card p-4"><h4 class="text-sm font-bold text-slate-800">Phố Vũ Khang</h4><p class="text-sm text-lavender-500 font-bold select-all">武康路</p><p class="text-xs text-slate-600 mt-1">Chụp ảnh trước tòa nhà Wukang, ngồi cà phê dưới hàng cây ngô đồng.</p><a href="https://uri.amap.com/search?keyword=武康路" target="_blank" rel="noopener" class="inline-block mt-2 text-xs font-bold text-blush-500">Mở bản đồ Amap</a></div>
-        <div class="pastel-card p-4"><h4 class="text-sm font-bold text-slate-800">Điền Tử Phường</h4><p class="text-sm text-lavender-500 font-bold select-all">田子坊</p><p class="text-xs text-slate-600 mt-1">Dạo ngõ nhỏ, mua đồ thủ công, uống trà sữa.</p><a href="https://uri.amap.com/search?keyword=田子坊" target="_blank" rel="noopener" class="inline-block mt-2 text-xs font-bold text-blush-500">Mở bản đồ Amap</a></div>
-        <div class="pastel-card p-4"><h4 class="text-sm font-bold text-slate-800">Lục Gia Chủy</h4><p class="text-sm text-lavender-500 font-bold select-all">陆家嘴</p><p class="text-xs text-slate-600 mt-1">Lên đài quan sát của một tòa tháp, đi cầu bộ hành tròn.</p><a href="https://uri.amap.com/search?keyword=陆家嘴" target="_blank" rel="noopener" class="inline-block mt-2 text-xs font-bold text-blush-500">Mở bản đồ Amap</a></div>
+    <section id="tab-places" class="hidden space-y-4">
+      <div>
+        <h2 class="text-xl font-bold text-slate-800">Lộ trình từng ngày</h2>
+        <p class="text-xs text-slate-500">Chọn ngày, đi theo số 1 → 2 → 3.</p>
       </div>
-      <h4 data-icon="🥟">Quán ăn</h4>
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
-        <div class="pastel-card p-4"><h4 class="text-sm font-bold text-slate-800">Nam Tường Man Đầu (Dự Viên)</h4><p class="text-sm text-lavender-500 font-bold select-all">南翔馒头店</p><p class="text-xs text-slate-600 mt-1">Tiểu long bao; thường phải xếp hàng.</p><a href="https://uri.amap.com/search?keyword=南翔馒头店" target="_blank" rel="noopener" class="inline-block mt-2 text-xs font-bold text-blush-500">Tìm trên Amap</a></div>
-        <div class="pastel-card p-4"><h4 class="text-sm font-bold text-slate-800">Tiểu Dương Sinh Tiên</h4><p class="text-sm text-lavender-500 font-bold select-all">小杨生煎</p><p class="text-xs text-slate-600 mt-1">Bánh bao áp chảo nhân nhiều nước, cắn nhẹ kẻo phỏng.</p><a href="https://uri.amap.com/search?keyword=小杨生煎" target="_blank" rel="noopener" class="inline-block mt-2 text-xs font-bold text-blush-500">Tìm trên Amap</a></div>
-        <div class="pastel-card p-4"><h4 class="text-sm font-bold text-slate-800">Giai Gia Thang Bao</h4><p class="text-sm text-lavender-500 font-bold select-all">佳家汤包</p><p class="text-xs text-slate-600 mt-1">Tiểu long bao nhân gạch cua, quán bình dân.</p><a href="https://uri.amap.com/search?keyword=佳家汤包" target="_blank" rel="noopener" class="inline-block mt-2 text-xs font-bold text-blush-500">Tìm trên Amap</a></div>
-      </div>
-      <h4 data-icon="🎁">Mua quà lưu niệm</h4>
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
-        <div class="pastel-card p-4"><h4 class="text-sm font-bold text-slate-800">Cửa hàng Thực phẩm số 1 (đường Nam Kinh)</h4><p class="text-sm text-lavender-500 font-bold select-all">第一食品商店</p><p class="text-xs text-slate-600 mt-1">Kẹo sữa Thỏ Trắng, bánh kẹo đóng hộp.</p><a href="https://uri.amap.com/search?keyword=第一食品商店" target="_blank" rel="noopener" class="inline-block mt-2 text-xs font-bold text-blush-500">Tìm trên Amap</a></div>
-        <div class="pastel-card p-4"><h4 class="text-sm font-bold text-slate-800">Pop Mart</h4><p class="text-sm text-lavender-500 font-bold select-all">泡泡玛特</p><p class="text-xs text-slate-600 mt-1">Hộp mù, móc khóa dễ thương.</p><a href="https://uri.amap.com/search?keyword=泡泡玛特" target="_blank" rel="noopener" class="inline-block mt-2 text-xs font-bold text-blush-500">Tìm trên Amap</a></div>
-        <div class="pastel-card p-4"><h4 class="text-sm font-bold text-slate-800">Chợ Dự Viên</h4><p class="text-sm text-lavender-500 font-bold select-all">豫园商城</p><p class="text-xs text-slate-600 mt-1">Đồ thủ công, bookmark, trang sức kiểu cổ.</p><a href="https://uri.amap.com/search?keyword=豫园商城" target="_blank" rel="noopener" class="inline-block mt-2 text-xs font-bold text-blush-500">Tìm trên Amap</a></div>
-      </div>
-      <h3 class="text-lg font-bold text-slate-800 pt-2 border-t-2 border-blush-100">Ô Trấn</h3>
-      <h4 data-icon="🏯">Chỗ tham quan</h4>
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
-        <div class="pastel-card p-4"><h4 class="text-sm font-bold text-slate-800">Tây Sách</h4><p class="text-sm text-lavender-500 font-bold select-all">乌镇西栅</p><p class="text-xs text-slate-600 mt-1">Đi thuyền, dạo cầu đá, ở lại đến tối ngắm đèn ven sông.</p><a href="https://uri.amap.com/search?keyword=乌镇西栅" target="_blank" rel="noopener" class="inline-block mt-2 text-xs font-bold text-blush-500">Mở bản đồ Amap</a></div>
-        <div class="pastel-card p-4"><h4 class="text-sm font-bold text-slate-800">Đông Sách</h4><p class="text-sm text-lavender-500 font-bold select-all">乌镇东栅</p><p class="text-xs text-slate-600 mt-1">Xem xưởng nhuộm vải xanh và nhà cổ, hợp đi buổi sáng nếu còn thời gian.</p><a href="https://uri.amap.com/search?keyword=乌镇东栅" target="_blank" rel="noopener" class="inline-block mt-2 text-xs font-bold text-blush-500">Mở bản đồ Amap</a></div>
-      </div>
-      <h4 data-icon="🥟">Quán ăn</h4>
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
-        <div class="pastel-card p-4"><h4 class="text-sm font-bold text-slate-800">Món nên gọi ở Ô Trấn</h4><p class="text-sm text-lavender-500 font-bold select-all">白水鱼 · 红烧羊肉 · 定胜糕</p><p class="text-xs text-slate-600 mt-1">Cá hấp, thịt dê kho, bánh gạo hồng; chọn quán ven sông ở Tây Sách.</p><a href="https://uri.amap.com/search?keyword=白水鱼" target="_blank" rel="noopener" class="inline-block mt-2 text-xs font-bold text-blush-500">Tìm trên Amap</a></div>
-        <div class="pastel-card p-4"><h4 class="text-sm font-bold text-slate-800">Đồ ăn vặt trong cổ trấn</h4><p class="text-sm text-lavender-500 font-bold select-all">姑嫂饼 · 定胜糕</p><p class="text-xs text-slate-600 mt-1">Bánh Cô Tẩu giòn thơm mè, bánh Định Thắng ăn nóng.</p><a href="https://uri.amap.com/search?keyword=姑嫂饼" target="_blank" rel="noopener" class="inline-block mt-2 text-xs font-bold text-blush-500">Tìm trên Amap</a></div>
-      </div>
-      <h4 data-icon="🎁">Mua quà lưu niệm</h4>
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
-        <div class="pastel-card p-4"><h4 class="text-sm font-bold text-slate-800">Vải hoa xanh Ô Trấn</h4><p class="text-sm text-lavender-500 font-bold select-all">蓝印花布</p><p class="text-xs text-slate-600 mt-1">Khăn, túi, mua trong khu cổ trấn.</p><a href="https://uri.amap.com/search?keyword=蓝印花布" target="_blank" rel="noopener" class="inline-block mt-2 text-xs font-bold text-blush-500">Tìm trên Amap</a></div>
-        <div class="pastel-card p-4"><h4 class="text-sm font-bold text-slate-800">Rượu Tam Bạch</h4><p class="text-sm text-lavender-500 font-bold select-all">三白酒</p><p class="text-xs text-slate-600 mt-1">Rượu gạo địa phương; hỏi quy định hành lý trước khi mua mang về.</p><a href="https://uri.amap.com/search?keyword=三白酒" target="_blank" rel="noopener" class="inline-block mt-2 text-xs font-bold text-blush-500">Tìm trên Amap</a></div>
-        <div class="pastel-card p-4"><h4 class="text-sm font-bold text-slate-800">Trà hoa cúc Hàng Bạch</h4><p class="text-sm text-lavender-500 font-bold select-all">杭白菊</p><p class="text-xs text-slate-600 mt-1">Đặc sản vùng Đồng Hương, nhẹ, dễ mang về.</p><a href="https://uri.amap.com/search?keyword=杭白菊" target="_blank" rel="noopener" class="inline-block mt-2 text-xs font-bold text-blush-500">Tìm trên Amap</a></div>
-      </div>
-      <h3 class="text-lg font-bold text-slate-800 pt-2 border-t-2 border-blush-100">Hàng Châu</h3>
-      <h4 data-icon="🏯">Chỗ tham quan</h4>
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
-        <div class="pastel-card p-4"><h4 class="text-sm font-bold text-slate-800">Tây Hồ</h4><p class="text-sm text-lavender-500 font-bold select-all">西湖</p><p class="text-xs text-slate-600 mt-1">Đi thuyền, dạo đê Tô, chụp ảnh hoàng hôn.</p><a href="https://uri.amap.com/search?keyword=西湖" target="_blank" rel="noopener" class="inline-block mt-2 text-xs font-bold text-blush-500">Mở bản đồ Amap</a></div>
-        <div class="pastel-card p-4"><h4 class="text-sm font-bold text-slate-800">Tháp Lôi Phong</h4><p class="text-sm text-lavender-500 font-bold select-all">雷峰塔</p><p class="text-xs text-slate-600 mt-1">Lên tháp ngắm toàn cảnh hồ.</p><a href="https://uri.amap.com/search?keyword=雷峰塔" target="_blank" rel="noopener" class="inline-block mt-2 text-xs font-bold text-blush-500">Mở bản đồ Amap</a></div>
-        <div class="pastel-card p-4"><h4 class="text-sm font-bold text-slate-800">Phố cổ Hà Phường</h4><p class="text-sm text-lavender-500 font-bold select-all">河坊街</p><p class="text-xs text-slate-600 mt-1">Ăn đặc sản, mua trà và quà lưu niệm.</p><a href="https://uri.amap.com/search?keyword=河坊街" target="_blank" rel="noopener" class="inline-block mt-2 text-xs font-bold text-blush-500">Mở bản đồ Amap</a></div>
-        <div class="pastel-card p-4"><h4 class="text-sm font-bold text-slate-800">Chùa Linh Ẩn</h4><p class="text-sm text-lavender-500 font-bold select-all">灵隐寺</p><p class="text-xs text-slate-600 mt-1">Vãn cảnh chùa, xem tượng khắc trên vách đá Phi Lai Phong.</p><a href="https://uri.amap.com/search?keyword=灵隐寺" target="_blank" rel="noopener" class="inline-block mt-2 text-xs font-bold text-blush-500">Mở bản đồ Amap</a></div>
-        <div class="pastel-card p-4"><h4 class="text-sm font-bold text-slate-800">Làng trà Long Tỉnh</h4><p class="text-sm text-lavender-500 font-bold select-all">龙井村</p><p class="text-xs text-slate-600 mt-1">Đi giữa đồi trà, ngồi thưởng trà.</p><a href="https://uri.amap.com/search?keyword=龙井村" target="_blank" rel="noopener" class="inline-block mt-2 text-xs font-bold text-blush-500">Mở bản đồ Amap</a></div>
-      </div>
-      <h4 data-icon="🥟">Quán ăn</h4>
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
-        <div class="pastel-card p-4"><h4 class="text-sm font-bold text-slate-800">Lâu Ngoại Lâu (Tây Hồ)</h4><p class="text-sm text-lavender-500 font-bold select-all">楼外楼</p><p class="text-xs text-slate-600 mt-1">Cá giấm Tây Hồ, tôm xào trà Long Tỉnh, thịt Đông Pha.</p><a href="https://uri.amap.com/search?keyword=楼外楼" target="_blank" rel="noopener" class="inline-block mt-2 text-xs font-bold text-blush-500">Tìm trên Amap</a></div>
-        <div class="pastel-card p-4"><h4 class="text-sm font-bold text-slate-800">Tri Vị Quán (Hàng Châu)</h4><p class="text-sm text-lavender-500 font-bold select-all">知味观</p><p class="text-xs text-slate-600 mt-1">Điểm tâm, hoành thánh, giá dễ chịu.</p><a href="https://uri.amap.com/search?keyword=知味观" target="_blank" rel="noopener" class="inline-block mt-2 text-xs font-bold text-blush-500">Tìm trên Amap</a></div>
-      </div>
-      <h4 data-icon="🎁">Mua quà lưu niệm</h4>
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
-        <div class="pastel-card p-4"><h4 class="text-sm font-bold text-slate-800">Quạt Vương Tinh Ký (Hàng Châu)</h4><p class="text-sm text-lavender-500 font-bold select-all">王星记扇子</p><p class="text-xs text-slate-600 mt-1">Quạt giấy, quạt lụa làm quà.</p><a href="https://uri.amap.com/search?keyword=王星记扇子" target="_blank" rel="noopener" class="inline-block mt-2 text-xs font-bold text-blush-500">Tìm trên Amap</a></div>
-        <div class="pastel-card p-4"><h4 class="text-sm font-bold text-slate-800">Trà Long Tỉnh và lụa</h4><p class="text-sm text-lavender-500 font-bold select-all">龙井茶 · 杭州丝绸</p><p class="text-xs text-slate-600 mt-1">Mua ở cửa hàng có niêm yết giá, hỏi rõ loại trước khi trả tiền.</p><a href="https://uri.amap.com/search?keyword=龙井茶" target="_blank" rel="noopener" class="inline-block mt-2 text-xs font-bold text-blush-500">Tìm trên Amap</a></div>
-      </div>
+      <div id="route-days" class="flex gap-2 overflow-x-auto no-scrollbar pb-1"></div>
+      <ol id="route-steps" class="max-w-2xl"></ol>
     </section>
-
 
     <!-- ==================== TAB: MUSIC LIBRARY (INSTAGRAM STORY) ==================== -->
     <section id="tab-music" class="hidden space-y-5">
@@ -580,6 +525,10 @@
       <i class="fa-solid fa-map-pin text-base"></i>
       <span>Lịch trình</span>
     </button>
+    <button data-tab="places" class="mobile-nav-tab flex flex-col items-center gap-0.5 px-2.5 py-1 rounded-xl text-slate-400 font-bold text-[10px]">
+      <i class="fa-solid fa-route text-base"></i>
+      <span>Lộ trình</span>
+    </button>
     <button data-tab="tickets" class="mobile-nav-tab flex flex-col items-center gap-0.5 px-2.5 py-1 rounded-xl text-slate-400 font-bold text-[10px]">
       <i class="fa-solid fa-plane-departure text-base"></i>
       <span>Di chuyển</span>
@@ -587,10 +536,6 @@
     <button data-tab="budget" class="mobile-nav-tab flex flex-col items-center gap-0.5 px-2.5 py-1 rounded-xl text-slate-400 font-bold text-[10px]">
       <i class="fa-solid fa-piggy-bank text-base"></i>
       <span>Chi phí</span>
-    </button>
-    <button data-tab="places" class="mobile-nav-tab flex flex-col items-center gap-0.5 px-2.5 py-1 rounded-xl text-slate-400 font-bold text-[10px]">
-      <i class="fa-solid fa-location-dot text-base"></i>
-      <span>Phải đi</span>
     </button>
     <button data-tab="music" class="mobile-nav-tab flex flex-col items-center gap-0.5 px-2.5 py-1 rounded-xl text-slate-400 font-bold text-[10px]">
       <i class="fa-solid fa-music text-base"></i>
@@ -915,6 +860,7 @@
         }
       });
       if (tabName === 'settings') fillSettingsForm();
+      if (tabName === 'places') renderRoute();
       if (tabName === 'music') { renderMusicFilters(); renderMusicList(); }
       window.scrollTo({ top: 0, behavior: 'smooth' });
     };
@@ -1143,8 +1089,135 @@
     };
 
     // Render All Views
+    // ===== Tab Lộ trình: tự dựng từ lịch trình =====
+    // key: [tìm trong địa điểm/tên, tên hiển thị, tiếng Trung, vĩ độ, kinh độ]
+    const SPOTS = {
+      jade:[/Phật Ngọc|玉佛|Jade Buddha/,'Chùa Phật Ngọc','玉佛禅寺',31.2415,121.4420],
+      dad:[/\bDAD\b|Đà Nẵng/,'Sân bay Đà Nẵng','',16.056,108.199],
+      han:[/\bHAN\b|Nội Bài|Hà Nội/,'Sân bay Nội Bài','',21.218,105.804],
+      szx:[/\bSZX\b|Bảo An|Thâm Quyến/,'Sân bay Thâm Quyến','深圳宝安国际机场',22.639,113.811],
+      hgh:[/\bHGH\b|Tiêu Sơn/,'Sân bay Hàng Châu','杭州萧山国际机场',30.236,120.434],
+      pvg:[/\bPVG\b|Phố Đông/,'Sân bay Phố Đông','上海浦东国际机场',31.144,121.808],
+      yumarket:[/城隍庙|豫园商城/,'Chợ Dự Viên, Miếu Thành Hoàng','上海城隍庙',31.2262,121.4925],
+      yuyuan:[/豫园|Dự Viên/,'Dự Viên','豫园',31.2274,121.4920],
+      harmay:[/HARMAY/,'HARMAY đường Vũ Khang','HARMAY话梅 武康路',31.2085,121.4385],
+      wukang:[/武康|Vũ Khang/,'Đường Vũ Khang','武康大楼',31.2050,121.4373],
+      xuhui:[/Từ Hối|Tĩnh An/,'Ăn trưa khu Từ Hối','衡山路',31.2060,121.4460],
+      xintiandi:[/新天地|Tân Thiên Địa/,'Tân Thiên Địa','上海新天地',31.2204,121.4750],
+      nanjing:[/南京|Nanjing|Nam Kinh/,'Phố đi bộ Nam Kinh','南京路步行街',31.2362,121.4800],
+      lujia:[/陆家嘴|Lục Gia Chủy/,'Lục Gia Chủy','陆家嘴',31.2397,121.4998],
+      bund:[/外滩|Bến Thượng Hải|The Bund/,'Bến Thượng Hải','外滩',31.2397,121.4900],
+      hotel:[/凯里亚德|Kyriad/,'Khách sạn Kyriad Đại Ninh','凯里亚德酒店(上海大宁国际广场店)',31.2795,121.4510],
+      jiuguang:[/Jiuguang|Cửu Quang|久光/,'Daning Jiuguang (Cửu Quang)','大宁久光中心',31.2825,121.4515],
+      daning:[/Daning|Đại Ninh|大宁/,'Quảng trường Thương mại Quốc tế Đại Ninh','大宁国际商业广场',31.2790,121.4525],
+      wuzhen:[/Ô Trấn|Tây Sách|乌镇/,'Tây Sách, Ô Trấn','乌镇西栅景区',30.7530,120.4850],
+      lingyin:[/Linh Ẩn|灵隐/,'Chùa Linh Ẩn','灵隐寺',30.2408,120.1018],
+      hefang:[/Hà Phường|Hefang|河坊/,'Phố cổ Hà Phường','河坊街',30.2406,120.1700],
+      westlake:[/Tây Hồ|West Lake|西湖/,'Tây Hồ','西湖音乐喷泉',30.2550,120.1600]
+    };
+    const LEGS = {
+      'dad>han':['✈️','Bay Đà Nẵng → Hà Nội, sau đó nối chuyến ở Nội Bài.'],
+      'han>pvg':['✈️','Bay đêm Hà Nội → Thượng Hải.'],
+      'pvg>hotel':['🚇','Metro Line 2 đến 人民广场 (Quảng trường Nhân Dân), đổi Line 1 đến 延长路. Khoảng 80–90 phút. Nhiều hành lý thì đi taxi, khoảng 60 phút.'],
+      'hotel>jade':['🚇','Line 1 từ 延长路 đến 汉中路, đổi Line 13 đến 江宁路, đi bộ khoảng 5–10 phút tới số 170 đường An Viễn (安远路170号). Tổng khoảng 30–40 phút.'],
+      'jade>hotel':['🚇','Đi bộ ra ga 江宁路, Line 13 đến 汉中路, đổi Line 1 về 延长路. Tổng khoảng 30–40 phút.'],
+      'hotel>daning':['🚕','Taxi/Didi theo đường 共和新路 về hướng bắc đến số 1988 (大宁国际商业广场), khoảng 5 phút. Hoặc Line 1 từ 延长路 đi 1 ga đến 上海马戏城, rồi đi bộ 5–7 phút.'],
+      'daning>jiuguang':['🚶','Sang đường là tới Daning Jiuguang (共和新路2188号).'],
+      'jiuguang>hotel':['🚕','Taxi/Didi về khách sạn ở 共和新路1418号. Hoặc Line 1 từ 上海马戏城 đi 1 ga đến 延长路.'],
+      'daning>hotel':['🚕','Taxi/Didi về khách sạn ở 共和新路1418号. Hoặc Line 1 từ 上海马戏城 đi 1 ga đến 延长路.'],
+      'hotel>bund':['🚇','Line 1 từ 延长路 đến 人民广场, đổi Line 2 đến 南京东路, đi bộ về hướng sông khoảng 10 phút. Tổng khoảng 45 phút.'],
+      'bund>nanjing':['🚶','Đi bộ thẳng từ Bến vào đường Nam Kinh Đông, khoảng 10 phút.'],
+      'nanjing>hotel':['🚇','Line 1 từ 人民广场 về 延长路, khoảng 30 phút. Mệt thì gọi taxi.'],
+      'hotel>wukang':['🚇','Line 1 đến 陕西南路, đổi Line 10 đến 交通大学, đi bộ khoảng 10 phút. Tổng khoảng 45 phút.'],
+      'harmay>xintiandi':['🚇','Line 10 từ ga 交通大学 đến 新天地, khoảng 20 phút (hoặc taxi 15 phút).'],
+      'wukang>harmay':['🚶','Đi bộ dọc đường Vũ Khang. Mở Amap kiểm tra đúng cửa hàng trước khi đi.'],
+      'harmay>xuhui':['🚶','Đi bộ về phía đường Hành Sơn (衡山路) tìm quán ăn, 10–15 phút.'],
+      'xuhui>xintiandi':['🚇','Line 10 đến ga 新天地, khoảng 20 phút (hoặc taxi 15 phút).'],
+      'xintiandi>yuyuan':['🚇','Line 10 từ 新天地 đến 豫园 (2 ga), đi bộ vài phút.'],
+      'yuyuan>yumarket':['🚶','Ra khỏi vườn là tới khu chợ và miếu.'],
+      'yumarket>hotel':['🚇','Line 10 từ 豫园 đến 陕西南路, đổi Line 1 về 延长路. Khoảng 45 phút.'],
+      'hotel>wuzhen':['🚄','Đến ga 上海虹桥, đi tàu cao tốc đến 桐乡 (Đồng Hương), rồi bus K282 hoặc taxi đến 西栅. Khoảng 2,5 giờ cả chặng. Đặt vé trước.'],
+      'wuzhen>westlake':['🚄','Taxi ra ga 桐乡, tàu đến 杭州东, rồi Metro hoặc taxi ra Tây Hồ. Khoảng 2 giờ.'],
+      'westlake>lingyin':['🚕','Taxi 20–30 phút, cuối tuần dễ kẹt.'],
+      'lingyin>hefang':['🚕','Taxi khoảng 30 phút.'],
+      'hefang>hgh':['🚇','Metro Line 7 từ 吴山广场 đi thẳng sân bay, khoảng 50–60 phút.'],
+      'westlake>hgh':['🚕','Taxi khoảng 50–60 phút.'],
+      'hgh>szx':['✈️','Bay Hàng Châu → Thâm Quyến, nghỉ đêm gần sân bay.'],
+      'szx>han':['✈️','Bay Thâm Quyến → Hà Nội.'],
+      'han>dad':['✈️','Bay Hà Nội → Đà Nẵng.']
+    };
+    const PINYIN = {"人民广场": "Rénmín Guǎngchǎng", "延长路": "Yáncháng Lù", "陕西南路": "Shǎnxī Nánlù", "交通大学": "Jiāotōng Dàxué", "衡山路": "Héngshān Lù", "新天地": "Xīntiāndì", "豫园": "Yùyuán", "上海虹桥": "Shànghǎi Hóngqiáo", "桐乡": "Tóngxiāng", "西栅": "Xīzhà", "杭州东": "Hángzhōu Dōng", "吴山广场": "Wúshān Guǎngchǎng", "汉中路": "Hànzhōng Lù", "江宁路": "Jiāngníng Lù", "安远路170号": "Ānyuǎn Lù 170 hào", "共和新路": "Gònghé Xīn Lù", "共和新路1418号": "Gònghé Xīn Lù 1418 hào", "共和新路2188号": "Gònghé Xīn Lù 2188 hào", "上海市静安区共和新路1418号": "Shànghǎi Shì Jìng'ān Qū Gònghé Xīn Lù 1418 hào", "大宁国际商业广场": "Dàníng Guójì Shāngyè Guǎngchǎng", "上海马戏城": "Shànghǎi Mǎxì Chéng", "南京东路": "Nánjīng Dōnglù", "深圳宝安国际机场": "Shēnzhèn Bǎo'ān Guójì Jīchǎng", "杭州萧山国际机场": "Hángzhōu Xiāoshān Guójì Jīchǎng", "上海浦东国际机场": "Shànghǎi Pǔdōng Guójì Jīchǎng", "上海城隍庙": "Shànghǎi Chénghuáng Miào", "HARMAY话梅 武康路": "HARMAY Huàméi, Wǔkāng Lù", "武康大楼": "Wǔkāng Dàlóu", "上海新天地": "Shànghǎi Xīntiāndì", "南京路步行街": "Nánjīng Lù Bùxíngjiē", "陆家嘴": "Lùjiāzuǐ", "外滩": "Wàitān", "凯里亚德酒店(上海大宁国际广场店)": "Kǎilǐyàdé Jiǔdiàn, Shànghǎi Dàníng Guójì Guǎngchǎng diàn", "大宁久光中心": "Dàníng Jiǔguāng Zhōngxīn", "乌镇西栅景区": "Wūzhèn Xīzhà Jǐngqū", "灵隐寺": "Língyǐn Sì", "河坊街": "Héfāng Jiē", "西湖音乐喷泉": "Xīhú Yīnyuè Pēnquán", "玉佛禅寺": "Yùfó Chánsì"};
+    const PY_RE = new RegExp(Object.keys(PINYIN).sort((a, b) => b.length - a.length).map(k => k.replace(/[()]/g, '\\$&')).join('|'), 'g');
+    const withPinyin = t => t.replace(PY_RE, k => `${k} <i>(${PINYIN[k]})</i>`);
+    const esc = t => String(t || '').replace(/[&<>"]/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;' })[c]);
+    const findSpot = t => Object.keys(SPOTS).find(k => SPOTS[k][0].test(t));
+    const dayStops = (date) => {
+      const stops = [];
+      const add = (key, item) => {
+        let last = stops[stops.length - 1];
+        if (!last || (key && key !== last.key)) { last = { key: key || null, items: [] }; stops.push(last); }
+        if (item) last.items.push(item);
+      };
+      [...state.itinerary, ...ticketRows()].filter(i => i.date === date && !Object.values(RIDES).some(r => i.title.startsWith(r)) && !(/^Ăn (sáng|trưa|tối)/.test(i.title) && !/dạo|về /i.test(i.title)))
+        .sort((a, b) => a.time.localeCompare(b.time)).forEach(i => {
+          if (i.title.includes('→') && /✈️|🔁|Bay/.test(i.title)) {
+            const [from, to] = i.title.split('→').map(findSpot);
+            if (from && to) { add(from); add(to, i); return; }
+          }
+          const named = ['jade', 'jiuguang', 'daning'].find(k => SPOTS[k][0].test(i.title) && !SPOTS.hotel[0].test(i.title));
+          const key = named || findSpot(i.location || '') || findSpot(i.title);
+          // đi chơi gần khách sạn xong thì về khách sạn rồi mới đi tiếp
+          const OUT = ['jade', 'daning', 'jiuguang'];
+          if (stops.length && OUT.includes(stops[stops.length - 1].key) && !OUT.includes(key)) add('hotel');
+          add(key, i);
+        });
+      return stops;
+    };
+    const legHtml = (a, b) => {
+      let leg = LEGS[a + '>' + b];
+      if (!leg) {
+        const p = SPOTS[a], q = SPOTS[b];
+        const km = Math.hypot(p[3] - q[3], (p[4] - q[4]) * 0.86) * 111;
+        leg = km < 1.2 ? ['🚶', 'Đi bộ khoảng ' + Math.max(5, Math.round(km * 16)) + ' phút.'] : ['🚕', 'Cách khoảng ' + Math.round(km) + ' km đường thẳng. Gọi Didi/taxi hoặc xem Metro trên Amap.'];
+      }
+      return `<li class="ml-4 pl-7 py-3 border-l-2 border-dashed border-blush-300 text-xs text-slate-600">${leg[0]} ${withPinyin(leg[1])}</li>`;
+    };
+    let routeDate = null;
+    window.pickRouteDay = d => { routeDate = d; renderRoute(); };
+    const renderRoute = () => {
+      const dates = tripDates();
+      const box = document.getElementById('route-steps');
+      if (!dates.includes(routeDate)) routeDate = dates[0] || null;
+      document.getElementById('route-days').innerHTML = dates.map((d, i) => `<button type="button" onclick="pickRouteDay('${d}')" class="shrink-0 px-4 py-2 rounded-2xl border-2 text-xs font-bold ${d === routeDate ? 'tab-active border-transparent' : 'bg-white border-blush-100 text-slate-600'}">Ngày ${i + 1}<span class="block font-semibold opacity-80">${d.slice(8)}/${d.slice(5, 7)}</span></button>`).join('');
+      const stops = routeDate ? dayStops(routeDate) : [];
+      // điểm xuất phát là nơi kết thúc ngày trước
+      const prev = dates.slice(0, dates.indexOf(routeDate)).reverse().flatMap(d => dayStops(d).reverse()).find(s => s.key);
+      const first = stops.find(s => s.key);
+      if (prev && first && prev.key !== first.key) stops.unshift({ key: prev.key, items: [], start: true });
+      let count = 0, lastKey = null;
+      const html = stops.map(s => {
+        const p = SPOTS[s.key];
+        let leg = '';
+        if (p) {
+          if (lastKey && lastKey !== s.key) leg = legHtml(lastKey, s.key);
+          lastKey = s.key;
+        }
+        const n = p ? ++count : 0;
+        const acts = s.items.map(i => `<li class="flex gap-2 py-1"><b class="text-blush-500 shrink-0">${esc(i.time)}</b><span>${esc(i.title)}${i.notes ? `<small class="block text-slate-500">${esc(i.notes)}</small>` : ''}</span></li>`).join('');
+        return leg + `<li class="pastel-card p-3 flex gap-3">
+          <span class="w-9 h-9 shrink-0 rounded-full font-bold flex items-center justify-center ${p ? 'tab-active' : 'bg-slate-100 text-slate-400'}">${n || '•'}</span>
+          <div class="min-w-0 flex-1 text-sm"><p class="font-bold text-slate-800">${p ? p[1] : 'Chưa rõ vị trí'}${s.start ? ' <span class="text-xs text-slate-400">(xuất phát)</span>' : ''}</p>
+          ${s.key === 'hotel' ? `<p class="text-xs font-bold text-slate-600"><span class="select-all">上海市静安区共和新路1418号</span><i class="block font-normal">${PINYIN['上海市静安区共和新路1418号']}</i></p>` : ''}
+          ${p && p[2] ? `<p class="text-xs text-slate-500"><span class="select-all">${p[2]}</span><i class="block">${PINYIN[p[2]] || ''}</i></p><a class="inline-block mt-1 px-3 py-1 rounded-full bg-mint-50 border border-mint-200 text-xs font-bold text-emerald-700" target="_blank" rel="noopener" href="https://uri.amap.com/search?keyword=${encodeURIComponent(p[2])}">Mở Amap</a>` : ''}
+          <ul class="mt-1 text-xs text-slate-700">${acts}</ul></div></li>`;
+      }).join('');
+      box.innerHTML = html || '<li class="pastel-card p-6 text-sm text-slate-500">Ngày này chưa có hoạt động. Thêm ở tab Lịch trình nhé.</li>';
+
+      };
+
     const renderAll = () => {
       const { trip, itinerary, tickets } = state;
+      renderRoute();
       const b = calculateBudget();
 
       // Header & Mini Stats
